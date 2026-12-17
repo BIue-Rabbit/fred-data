@@ -1,0 +1,81 @@
+name: Fred Sports Backend
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish validated Fred feed (otherwise preview only)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '21 */2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: fred-sports-backend
+  cancel-in-progress: false
+jobs:
+  feed:
+    if: github.event_name == 'workflow_dispatch' || vars.FRED_ENABLE_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/build_fred_feed.py --self-test
+      - run: python scripts/update_news.py --self-test
+      - name: Preview combined feed
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        env:
+          BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
+          FRED_ALLOW_API_REPUBLICATION: ${{ vars.FRED_ALLOW_API_REPUBLICATION }}
+        run: python scripts/build_fred_feed.py --preview-api --force-news --output "$RUNNER_TEMP/fred.json"
+      - name: Upload preview
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: fred-feed-preview
+          path: ${{ runner.temp }}/fred.json
+          retention-days: 7
+      - name: Build public feed
+        if: inputs.publish || (github.event_name == 'schedule' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true')
+        env:
+          BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
+          FRED_ALLOW_API_REPUBLICATION: ${{ vars.FRED_ALLOW_API_REPUBLICATION }}
+        run: python scripts/build_fred_feed.py --publish --output fred.json
+      - name: Publish changed feed
+        if: inputs.publish || (github.event_name == 'schedule' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fred.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Fred sports feed"
+            git pull --rebase origin main
+            git push
+          fi
+  frs-runtime:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/frs_runtime.py --self-test
+      - run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
+      - run: python scripts/frs_runtime.py --verify "$RUNNER_TEMP/matches.csv"
+  data-rights:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_frs_data.py

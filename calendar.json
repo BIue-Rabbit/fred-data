@@ -1,4 +1,79 @@
+
 {
   "version": 1,
-  "events": []
+  "updated": "2026-12-17",
+  "events": [
+    {
+      "id": "world-rapid-blitz-2026",
+      "sport": "chess",
+      "name": "World Rapid & Blitz",
+      "start": "2026-12-26",
+      "end": "2026-12-30",
+      "location": "Istanbul",
+      "priority": 1
+    },
+    {
+      "id": "tata-steel-india-2027",
+      "sport": "chess",
+      "name": "Tata Steel India",
+      "start": "2027-01-07",
+      "end": "2027-01-10",
+      "location": "Kolkata",
+      "priority": 2
+    },
+    {
+      "id": "tata-steel-masters-2027",
+      "sport": "chess",
+      "name": "Tata Steel Masters",
+      "start": "2027-01-16",
+      "end": "2027-01-31",
+      "location": "Wijk aan Zee",
+      "priority": 1
+    },
+    {
+      "id": "malaysia-open-2027",
+      "sport": "badminton",
+      "name": "Malaysia Open",
+      "start": "2027-01-21",
+      "end": "2027-01-31",
+      "location": "Kuala Lumpur",
+      "priority": 1
+    },
+    {
+      "id": "india-open-2027",
+      "sport": "badminton",
+      "name": "India Open",
+      "start": "2027-02-02",
+      "end": "2027-02-07",
+      "location": "New Delhi",
+      "priority": 2
+    },
+    {
+      "id": "indonesia-masters-2027",
+      "sport": "badminton",
+      "name": "Indonesia Masters",
+      "start": "2027-02-09",
+      "end": "2027-02-14",
+      "location": "Jakarta",
+      "priority": 3
+    },
+    {
+      "id": "all-england-2027",
+      "sport": "badminton",
+      "name": "All England Open",
+      "start": "2027-03-04",
+      "end": "2027-03-14",
+      "location": "Birmingham",
+      "priority": 1
+    },
+    {
+      "id": "world-championships-bwf-2027",
+      "sport": "badminton",
+      "name": "World Championships",
+      "start": "2027-07-14",
+      "end": "2027-07-25",
+      "location": "Mississauga",
+      "priority": 1
+    }
+  ]
 }

@@ -1,0 +1,30 @@
+name: Update Fred Chess
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fred-chess
+  cancel-in-progress: false
+jobs:
+  update-chess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update chess standings
+        run: python scripts/update_chess.py
+      - name: Save results
+        run: |
+          git config user.name fred-bot
+          git config user.email fred-bot@users.noreply.github.com
+          git add chess.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Fred chess standings'
+            git pull --rebase origin main
+            git push
+          fi

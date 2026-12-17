@@ -32,7 +32,7 @@ MAX_REQUESTS=32
 INDEX_LIMIT=5
 MAX_AGE=30
 TOPICS={
-    'withdrawal':r'\b(?:withdraws?|withdrawn|withdrawal|pulls? out|pulled out|walkover)\b',
+    'withdrawal':r'\b(?:withdraws?|withdrawn|withdrawals?|pulls? out|pulled out|walkover)\b',
     'injury':r'\b(?:injur(?:y|ies|ed)|surgery|injury layoff)\b',
     'return':r'\b(?:comeback|returns? to (?:action|competition|court)|back on court)\b',
     'retirement':r'\b(?:announces retirement|retires? from badminton|ends? (?:his|her|their) career)\b',

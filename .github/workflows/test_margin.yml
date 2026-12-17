@@ -1,0 +1,20 @@
+name: Test Fred Margin Model
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  optimise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test score parser and model
+        run: python -m unittest discover -s scripts -p test_margin.py -v
+      - name: Download historical research dataset
+        run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
+      - name: Compare margin and optimised Elo
+        run: python scripts/margin_frs.py "$RUNNER_TEMP/matches.csv"

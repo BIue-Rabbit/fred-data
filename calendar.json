@@ -46,7 +46,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "india-open-2027",
@@ -59,7 +65,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "speed-chess-championship-finals-2027",
@@ -83,7 +95,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "german-open-2027",
@@ -96,7 +114,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "all-england-2027",
@@ -109,7 +133,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "reykjavik-open-2027",
@@ -166,7 +196,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "hong-kong-open-2027",
@@ -179,7 +215,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "indonesia-open-2027",
@@ -192,7 +234,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "singapore-open-2027",
@@ -205,7 +253,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "super-rapid-blitz-croatia-2027",
@@ -229,7 +283,13 @@
       "source": "manual",
       "source_url": "https://badmintonworldtour.com/bwf-world-tour-calendar-2027-2028-revealed/",
       "level": "World Championships",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "thailand-open-2027",
@@ -242,7 +302,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "malaysia-masters-2027",
@@ -255,7 +321,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "japan-open-2027",
@@ -268,7 +340,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "china-open-2027",
@@ -281,7 +359,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "grand-chess-tour-finals-2027",
@@ -305,7 +389,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "french-open-2027",
@@ -318,7 +408,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "denmark-open-2027",
@@ -331,7 +427,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "china-masters-2027",
@@ -344,7 +446,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "kumamoto-masters-2027",
@@ -357,7 +465,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "australian-open-2027",
@@ -370,7 +484,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "world-tour-finals-2027",
@@ -383,7 +503,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Finals",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "indonesia-masters-2028",
@@ -396,7 +522,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "india-open-2028",
@@ -409,7 +541,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "malaysia-open-2028",
@@ -422,7 +560,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "german-open-2028",
@@ -435,7 +579,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "all-england-2028",
@@ -448,7 +598,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "korea-open-2028",
@@ -461,7 +617,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "hong-kong-open-2028",
@@ -474,7 +636,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "indonesia-open-2028",
@@ -487,7 +655,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "malaysia-masters-2028",
@@ -500,7 +674,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "thailand-open-2028",
@@ -513,7 +693,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "singapore-open-2028",
@@ -526,7 +712,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "japan-open-2028",
@@ -539,7 +731,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "china-open-2028",
@@ -552,7 +750,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "arctic-open-2028",
@@ -565,7 +769,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "french-open-2028",
@@ -578,7 +788,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "denmark-open-2028",
@@ -591,7 +807,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "australian-open-2028",
@@ -604,7 +826,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "china-masters-2028",
@@ -617,7 +845,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "japan-masters-2028",
@@ -630,7 +864,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "world-tour-finals-2028",
@@ -643,7 +883,13 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Finals",
-      "discipline": "MS"
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     }
   ]
 }

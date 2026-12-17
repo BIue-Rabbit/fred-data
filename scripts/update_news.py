@@ -143,6 +143,15 @@ class Article(HTMLParser):
         return clean(self.titles[0]) if self.titles else '',date_value
 
 
+def url_date(url):
+    p=urlsplit(url)
+    if p.hostname not in BWF_HOSTS: return None
+    m=re.match(r'/news-single/(\d{4})/(\d{2})/(\d{2})/',p.path)
+    if not m: return None
+    try: return datetime(*map(int,m.groups())).date().isoformat(),'url_date'
+    except ValueError: return None
+
+
 def topics(title):
     return [k for k,pat in TOPICS.items() if re.search(pat,title,re.I)]
 
@@ -162,7 +171,7 @@ def record(source,title,url,dt,now):
     return {'id':hashlib.sha256(u.encode()).hexdigest()[:20],
             'source':source,'title':title,'url':u,'published':value,
             'date_precision':precision,'topics':tags,
-            'review_candidate':bool(SIGNALS.intersection(tags))}
+            'review_candidate':bool(SIGNALS.intersection(tags)) and precision!='url_date'}
 
 
 def collect(client,now):
@@ -196,6 +205,7 @@ def collect(client,now):
                     parser=Article(); parser.feed(body.decode('utf-8','replace'))
                     official_title,dt=parser.fields()
                     title=official_title or title
+                    if not dt: dt=url_date(u)
                 if not dt: results['undated']+=1; continue
                 r=record(source,title,u,dt,now)
                 if r:
@@ -204,6 +214,7 @@ def collect(client,now):
             except Exception as e:
                 results['errors']+=1
                 print(source,'article error:',type(e).__name__,str(e)[:160],flush=True)
+                if getattr(e,'code',None) in (403,429) or isinstance(e,PermissionError): break
         status.append(results)
     # Exact URL deduplication (cross-publisher headlines are separate evidence).
     rows=sorted(items.values(),key=lambda r:(r['published'],r['id']),reverse=True)[:30]
@@ -224,6 +235,8 @@ def self_test():
     assert record('BWF','BWF names equipment partner',url,dt,now) is None
     assert article_url('https://bwfbadminton.com.evil.example/news-single/2026/12/17/a/') is None
     assert article_url('https://www.olympics.com/ioc/badminton-world-federation') is None
+    assert url_date(url)==('2026-12-17','url_date')
+    assert not record('BWF',title,url,url_date(url),now)['review_candidate']
     assert published('2026-12-17')==('2026-12-17','date')
     p=Article(); p.feed('<meta property="article:published_time" content="2026-12-16T00:00:00Z"><meta itemprop="datePublished" content="2026-12-17">')
     assert p.fields()[1] is None

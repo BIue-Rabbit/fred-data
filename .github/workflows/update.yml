@@ -1,0 +1,42 @@
+
+name: Update Fred Calendar
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fred-calendar
+  cancel-in-progress: false
+
+jobs:
+  update-calendar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Update calendar
+        run: python scripts/update_calendar.py
+
+      - name: Save changes
+        run: |
+          git config user.name "fred-bot"
+          git config user.email "fred-bot@users.noreply.github.com"
+          git add calendar.json
+          if git diff --cached --quiet; then
+            echo "Fred is already up to date"
+          else
+            git commit -m "Update Fred tournament calendar"
+            git push
+          fi

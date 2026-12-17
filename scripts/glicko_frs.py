@@ -22,31 +22,66 @@ def logistic(x): return 1/(1+math.exp(-max(-35,min(35,x))))
 def predict(a,b):
     return logistic(g(math.hypot(a[1],b[1]))*(a[0]-b[0]))
 
-def update(state, games, tau=TAU):
+def update(state, games, tau=TAU, *, max_sigma=None, max_phi=None):
     mu,phi,sigma=state
-    if not games: return mu,math.hypot(phi,sigma),sigma
+    if not all(map(math.isfinite,(mu,phi,sigma,tau))) or min(phi,sigma,tau)<=0:
+        raise ArithmeticError(f'invalid Glicko state: {state}, tau={tau}')
+    if max_phi is not None: phi=min(phi,max_phi)
+    if max_sigma is not None: sigma=min(sigma,max_sigma)
+    def cap_phi(x): return min(x,max_phi) if max_phi is not None else x
+    if not games: return mu,cap_phi(math.hypot(phi,sigma)),sigma
     terms=[(g(o[1]),logistic(g(o[1])*(mu-o[0])),y) for o,y in games]
     v=1/math.fsum(h*h*p*(1-p) for h,p,y in terms)
     grad=math.fsum(h*(y-p) for h,p,y in terms)
     delta=v*grad
-    a=math.log(sigma*sigma)
+    a=2*math.log(sigma)
+    base=phi*phi+v
     def f(x):
-        ex=math.exp(x); z=phi*phi+v+ex
-        return ex*(delta*delta-z)/(2*z*z)-(x-a)/(tau*tau)
-    A=a
-    if delta*delta>phi*phi+v: B=math.log(delta*delta-phi*phi-v)
+        ex=math.exp(x); z=base+ex
+        # Factorised expression avoids squaring large variances.
+        ratio=delta/math.sqrt(z)
+        return .5*(ex/z)*(ratio*ratio-1)-(x-a)/(tau*tau)
+    # Use the reference algorithm's bracket, but handle exact roots,
+    # enforce finite endpoints and use sign comparisons rather than products.
+    A=a; fa=f(A)
+    if abs(fa)<1e-14:
+        root=A
     else:
-        B=a-tau
-        while f(B)<0: B-=tau
-    fa,fb=f(A),f(B)
-    for _ in range(100):
-        if abs(B-A)<=1e-7: break
-        mid=(A+B)/2; fm=f(mid)
-        if fa*fm<=0: B,fb=mid,fm
-        else: A,fa=mid,fm
-    else: raise ArithmeticError('volatility solver did not converge')
-    s=math.exp((A+B)/4)
-    phistar=math.hypot(phi,s)
+        d=delta*delta-base
+        if d>0:
+            B=math.log(d)
+        else:
+            B=a-tau
+            for _ in range(256):
+                if f(B)>=0: break
+                B-=tau
+            else: raise ArithmeticError(f'volatility bracket failed: {state}, tau={tau}')
+        # For the explicitly bounded daily variant, solve on the allowed
+        # interval, including a boundary solution when the root is above it.
+        if max_sigma is not None:
+            ceiling=2*math.log(max_sigma)
+            if fa>0 and B>ceiling: B=ceiling
+        fb=f(B)
+        if not all(map(math.isfinite,(A,B,fa,fb))):
+            raise ArithmeticError(f'nonfinite volatility bracket: {state}, tau={tau}')
+        if abs(fb)<1e-14 or (max_sigma is not None and fa>0 and fb>0 and B==2*math.log(max_sigma)):
+            root=B
+        else:
+            if (fa>0)==(fb>0):
+                raise ArithmeticError(f'unbracketed volatility root: {state}, tau={tau}, f={fa,fb}')
+            for _ in range(256):
+                mid=A+(B-A)/2
+                if abs(B-A)<=1e-7 or mid==A or mid==B: break
+                fm=f(mid)
+                if not math.isfinite(fm): raise ArithmeticError('nonfinite volatility residual')
+                if abs(fm)<1e-14: break
+                if (fa>0)==(fm>0): A,fa=mid,fm
+                else: B,fb=mid,fm
+            else: raise ArithmeticError(f'volatility solver did not converge: {state}, tau={tau}, bracket={A,B}')
+            root=mid
+    s=math.exp(root/2)
+    if max_sigma is not None: s=min(s,max_sigma)
+    phistar=cap_phi(math.hypot(phi,s))
     newphi=1/math.sqrt(1/phistar**2+1/v)
     return mu+newphi**2*grad,newphi,s
 

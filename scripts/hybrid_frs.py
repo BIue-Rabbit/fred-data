@@ -11,6 +11,10 @@ from margin_frs import scores, prob
 from glicko_frs import update, predict, DEFAULT, C
 from frs import DISCIPLINES
 
+# Explicit daily Glicko-2 variant: bound RD and per-day volatility.
+DAILY_MAX_PHI=350/C
+DAILY_MAX_SIGMA=.20
+
 
 def hybrid_update(mu, variance, observations, weight, point_scale):
     """Simultaneous approximate posterior update on the Elo scale.
@@ -48,7 +52,7 @@ def run(days,kind,params,stop=None):
         for e in entities:
             gap=max(0,t-last.get(e,t)-1)
             if kind=='glicko':
-                mu,phi,s=ratings.get(e,DEFAULT); start[e]=(mu,math.hypot(phi,s*math.sqrt(gap)),s)
+                mu,phi,s=ratings.get(e,DEFAULT); s=min(s,DAILY_MAX_SIGMA); start[e]=(mu,min(DAILY_MAX_PHI,math.hypot(phi,s*math.sqrt(gap))),s)
             elif kind=='hybrid':
                 mu,v=ratings.get(e,(1500.,350.**2)); start[e]=(mu,min(350.**2,v+params[0]**2*(gap+1)))
             else: start[e]=ratings.get(e,1500.)
@@ -68,7 +72,12 @@ def run(days,kind,params,stop=None):
                     conf=max(p,1-p); correct=y if p>.5 else 1-y if p<.5 else .5
                     z=bins[min(9,int(conf*10))]; z[0]+=1; z[1]+=conf; z[2]+=correct
         for e in entities:
-            if kind=='glicko': ratings[e]=update(start[e],obs[e],tau=params[0]); n=len(obs[e])
+            if kind=='glicko':
+                try:
+                    ratings[e]=update(start[e],obs[e],tau=params[0],max_sigma=DAILY_MAX_SIGMA,max_phi=DAILY_MAX_PHI)
+                except ArithmeticError as exc:
+                    raise ArithmeticError(f'daily Glicko failure on {day}, tau={params[0]}, games={len(obs[e])}: {exc}') from exc
+                n=len(obs[e])
             elif kind=='hybrid': ratings[e]=hybrid_update(*start[e],obs[e],params[1],params[2]); n=len(obs[e])
             else: ratings[e]=start[e]+math.fsum(changes[e]); n=len(changes[e])
             last[e]=t; counts[e]=counts.get(e,0)+n
@@ -84,12 +93,15 @@ def grids():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('csv',type=Path); args=parser.parse_args()
+    print('Daily Glicko variant: RD cap 350, volatility cap 0.20')
     print('Dataset SHA256:',hashlib.sha256(args.csv.read_bytes()).hexdigest())
     matches=load(args.csv); qs=scores(args.csv); groups={d:defaultdict(list) for d in DISCIPLINES}
     for m in matches: groups[m['discipline']][m['date']].append((tuple(m['a']),tuple(m['b']),int(m['winner']=='a'),qs.get(m['id'])))
     for d,group in groups.items():
         days=sorted(group.items()); result={}
+        print('Evaluating',d,flush=True)
         for kind,grid in grids().items():
+            print('Model:',kind,'configurations:',len(grid),flush=True)
             best=min((run(days,kind,p,stop='2024-01-01')['metrics']['2019-2023']['log_loss'],p) for p in grid)[1]
             result[kind]={'parameters':best,**run(days,kind,best)}
         print(d,json.dumps(result),flush=True)

@@ -1,0 +1,18 @@
+name: Test Fred Elo Optimisation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  optimise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download historical research dataset
+        run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
+      - name: Optimise Elo and evaluate held-out period
+        run: python scripts/optimise_frs.py "$RUNNER_TEMP/matches.csv"

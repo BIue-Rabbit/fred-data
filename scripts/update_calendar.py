@@ -1,140 +1,70 @@
-
+"""Fred calendar builder. Manual dates take precedence over broadcast dates."""
 import json
 import re
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-FILE = Path("calendar.json")
-URL = "https://lichess.org/api/broadcast/top"
+ROOT = Path(__file__).resolve().parents[1]
+URL = 'https://lichess.org/api/broadcast/top'
+MAJOR = ('world chess championship','world rapid','world blitz','world rapid & blitz','candidates','world cup','grand swiss','tata steel','norway chess','grand chess tour','sinquefield','superbet','chess olympiad','total chess','london chess classic','freestyle chess world')
+EXCLUDE = ('junior','youth','cadet','amateur','senior','challengers','under-','u16','u18','u20','u12','u14')
 
-MAJOR_CHESS = (
-    "world chess championship",
-    "world rapid",
-    "world blitz",
-    "candidates tournament",
-    "world cup",
-    "grand swiss",
-    "tata steel",
-    "norway chess",
-    "grand chess tour",
-    "sinquefield cup",
-    "superbet chess",
-    "chess olympiad",
-    "total chess",
-    "london chess classic",
-    "shamkir chess"
-)
+def norm(s):
+    return re.sub(r'[^a-z0-9]', '', s.lower())
 
-EXCLUDE = (
-    "junior", "youth", "under-",
-    "amateur", "challengers",
-    "u16", "u18", "u20"
-)
-
-def important(name):
-    name = name.lower()
-    return (
-        any(x in name for x in MAJOR_CHESS)
-        and not any(x in name for x in EXCLUDE)
-    )
-
-def date_from_ms(value):
-    return datetime.fromtimestamp(
-        int(value) / 1000,
-        tz=timezone.utc
-    ).date().isoformat()
-
-def normalise(name):
-    return re.sub(r"[^a-z0-9]", "", name.lower())
-
-def fetch_chess():
-    request = Request(URL, headers={
-        "User-Agent": "Fred-calendar/1.0",
-        "Accept": "application/json"
-    })
-
-    with urlopen(request, timeout=30) as response:
-        data = json.load(response)
-
-    events = []
-
-    for item in data.get("active", []) + data.get("upcoming", []):
-        tour = item.get("tour", {})
-        name = tour.get("name", "")
-        dates = tour.get("dates", [])
-        event_id = tour.get("id")
-
-        if not important(name) or not dates or not event_id:
-            continue
-
-        try:
-            start = date_from_ms(dates[0])
-            end = date_from_ms(dates[-1])
-        except (ValueError, TypeError, OverflowError):
-            continue
-
-        events.append({
-            "id": "lichess-" + event_id,
-            "sport": "chess",
-            "name": name,
-            "start": start,
-            "end": end,
-            "priority": 2,
-            "source": "lichess",
-            "broadcast_id": event_id
-        })
-
+def validate(events):
+    ids = set()
+    for e in events:
+        assert e['id'] not in ids, f"Duplicate ID: {e['id']}"
+        ids.add(e['id'])
+        assert e['sport'] in ('chess','badminton')
+        assert e['name'].strip()
+        assert date.fromisoformat(e['start']) <= date.fromisoformat(e['end'])
+        assert e['priority'] in (1,2,3)
     return events
 
+def discover(data):
+    if not isinstance(data, dict) or not all(isinstance(data.get(k),list) for k in ('active','upcoming')):
+        raise ValueError('Unexpected Lichess response structure')
+    events=[]
+    for item in data['active'] + data['upcoming']:
+        tour=item.get('tour',{})
+        name=tour.get('name',''); low=name.lower()
+        if not any(x in low for x in MAJOR) or any(x in low for x in EXCLUDE): continue
+        dates=tour.get('dates',[])
+        if not dates or not tour.get('id'): continue
+        try:
+            ds=sorted(datetime.fromtimestamp(int(x)/1000,timezone.utc).date().isoformat() for x in dates)
+        except (ValueError,TypeError,OverflowError,OSError): continue
+        events.append(dict(id='lichess-'+tour['id'],sport='chess',name=name,start=ds[0],end=ds[-1],priority=2,source='lichess',source_url=URL,broadcast_id=tour['id']))
+    return events
+
+def merge(manual, previous, fresh):
+    result=[dict(e) for e in manual]
+    for e in [x for x in previous if x.get('source')=='lichess'] + fresh:
+        same=next((x for x in result if x['id']==e['id'] or (x['sport']==e['sport'] and norm(x['name'])==norm(e['name']) and x['start'][:4]==e['start'][:4])),None)
+        if same is None: result.append(dict(e))
+        elif same.get('source')=='lichess': same.update(e)
+        elif e.get('broadcast_id'): same['broadcast_id']=e['broadcast_id']
+    return validate(sorted(result,key=lambda x:(x['start'],x['priority'],x['id'])))
+
 def main():
-    calendar = json.loads(FILE.read_text(encoding="utf-8"))
-    events = calendar["events"]
-    original = json.dumps(events, sort_keys=True)
-
+    path=ROOT/'calendar.json'
+    manual=validate(json.loads((ROOT/'manual_events.json').read_text())['events'])
+    old=json.loads(path.read_text()) if path.exists() else {'version':1,'events':[]}
+    fresh=[]
     try:
-        discovered = fetch_chess()
-        print("Discovered chess events:", len(discovered))
-    except Exception as error:
-        print("Lichess unavailable:", error)
-        return
+        with urlopen(Request(URL,headers={'User-Agent':'Fred-calendar/2.0','Accept':'application/json'}),timeout=30) as r: fresh=discover(json.load(r))
+        print('Lichess major events:',len(fresh))
+    except Exception as exc:
+        print('WARNING: Lichess unavailable or invalid:',exc)
+    events=merge(manual,old['events'],fresh)
+    print('Manual:',len(manual),'Published:',len(events))
+    if events!=old['events']:
+        output={'version':1,'updated':datetime.now(timezone.utc).date().isoformat(),'events':events}
+        tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(output,indent=2,ensure_ascii=False)+'\n'); tmp.replace(path)
+        print('Calendar updated')
+    else: print('No changes needed')
 
-    for event in discovered:
-        existing = next((
-            e for e in events
-            if e["id"] == event["id"]
-            or (
-                e["sport"] == event["sport"]
-                and normalise(e["name"]) == normalise(event["name"])
-                and e["start"] == event["start"]
-            )
-        ), None)
-
-        if existing is None:
-            events.append(event)
-            print("Added:", event["name"])
-        elif existing.get("source") == "lichess":
-            existing.update(event)
-        else:
-            existing["broadcast_id"] = event["broadcast_id"]
-
-    events.sort(key=lambda e: (
-        e["start"], e.get("priority", 3), e["name"]
-    ))
-
-    if json.dumps(events, sort_keys=True) != original:
-        calendar["updated"] = datetime.now(
-            timezone.utc
-        ).date().isoformat()
-
-        FILE.write_text(
-            json.dumps(calendar, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8"
-        )
-
-        print("Calendar updated:", len(events), "events")
-    else:
-        print("No changes needed")
-
-if __name__ == "__main__":
-    main()
+if __name__=='__main__': main()

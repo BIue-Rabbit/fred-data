@@ -3,6 +3,766 @@
   "updated": "2026-12-17",
   "events": [
     {
+      "id": "bwf-2026-petronasmalaysiaopen2026",
+      "sport": "badminton",
+      "name": "PETRONAS Malaysia Open 2026",
+      "location": "Kuala Lumpur",
+      "start": "2026-01-06",
+      "end": "2026-01-11",
+      "priority": 1,
+      "level": "HSBC BWF World Tour Super 1000",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexsunriseindiaopen2026",
+      "sport": "badminton",
+      "name": "YONEX-SUNRISE India Open 2026",
+      "location": "New Delhi",
+      "start": "2026-01-13",
+      "end": "2026-01-18",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-daihatsuindonesiamasters2026",
+      "sport": "badminton",
+      "name": "DAIHATSU Indonesia Masters 2026",
+      "location": "Jakarta",
+      "start": "2026-01-20",
+      "end": "2026-01-25",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-princesssirivannavarithailandmasters2026",
+      "sport": "badminton",
+      "name": "PRINCESS SIRIVANNAVARI Thailand Masters 2026",
+      "location": "Bangkok",
+      "start": "2026-01-27",
+      "end": "2026-02-01",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexgermanopen2026",
+      "sport": "badminton",
+      "name": "YONEX German Open 2026",
+      "location": "Mülheim an der Ruhr",
+      "start": "2026-02-24",
+      "end": "2026-03-01",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-allenglandopenbadmintonchampionships2026",
+      "sport": "badminton",
+      "name": "All England Open Badminton Championships 2026",
+      "location": "Birmingham",
+      "start": "2026-03-03",
+      "end": "2026-03-08",
+      "priority": 1,
+      "level": "HSBC BWF World Tour Super 1000",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-ruichangchinamasters2026",
+      "sport": "badminton",
+      "name": "Ruichang China Masters 2026",
+      "location": "Ruichang",
+      "start": "2026-03-10",
+      "end": "2026-03-15",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexswissopen2026",
+      "sport": "badminton",
+      "name": "YONEX Swiss Open 2026",
+      "location": "Basel",
+      "start": "2026-03-10",
+      "end": "2026-03-15",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-orleansmastersbadminton2026presentedbyvictor",
+      "sport": "badminton",
+      "name": "Orleans Masters Badminton 2026 presented by VICTOR",
+      "location": "Orléans",
+      "start": "2026-03-17",
+      "end": "2026-03-22",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-toyotathailandopen2026",
+      "sport": "badminton",
+      "name": "TOYOTA Thailand Open 2026",
+      "location": "Patumwan",
+      "start": "2026-05-12",
+      "end": "2026-05-17",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-baojichinamasters2026",
+      "sport": "badminton",
+      "name": "BAOJI China Masters 2026",
+      "location": "Baoji",
+      "start": "2026-05-12",
+      "end": "2026-05-17",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-peroduamalaysiamasters2026",
+      "sport": "badminton",
+      "name": "PERODUA Malaysia Masters 2026",
+      "location": "Kuala Lumpur",
+      "start": "2026-05-19",
+      "end": "2026-05-24",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-kffsingaporebadmintonopen2026",
+      "sport": "badminton",
+      "name": "KFF Singapore Badminton Open 2026",
+      "location": "Singapore",
+      "start": "2026-05-26",
+      "end": "2026-05-31",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-polytronindonesiaopen2026",
+      "sport": "badminton",
+      "name": "POLYTRON Indonesia Open 2026",
+      "location": "Jakarta",
+      "start": "2026-06-02",
+      "end": "2026-06-07",
+      "priority": 1,
+      "level": "HSBC BWF World Tour Super 1000",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-sathiogroupaustralianbadmintonopen2026",
+      "sport": "badminton",
+      "name": "SATHIO GROUP Australian Badminton Open 2026",
+      "location": "Sydney",
+      "start": "2026-06-09",
+      "end": "2026-06-14",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-sandschinaltdmacauopen2026",
+      "sport": "badminton",
+      "name": "SANDS CHINA LTD. Macau Open 2026",
+      "location": "Macau",
+      "start": "2026-06-16",
+      "end": "2026-06-21",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexusopen2026",
+      "sport": "badminton",
+      "name": "YONEX US Open 2026",
+      "location": "Fullerton, CA",
+      "start": "2026-06-23",
+      "end": "2026-06-28",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexcanadaopen2026",
+      "sport": "badminton",
+      "name": "YONEX Canada Open 2026",
+      "location": "Markham Ontario",
+      "start": "2026-06-30",
+      "end": "2026-07-05",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-daihatsujapanopen2026",
+      "sport": "badminton",
+      "name": "DAIHATSU Japan Open 2026",
+      "location": "Tokyo",
+      "start": "2026-07-14",
+      "end": "2026-07-19",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-victorchinaopen2026",
+      "sport": "badminton",
+      "name": "VICTOR China Open 2026",
+      "location": "Changzhou",
+      "start": "2026-07-21",
+      "end": "2026-07-26",
+      "priority": 1,
+      "level": "HSBC BWF World Tour Super 1000",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonextaipeiopen2026",
+      "sport": "badminton",
+      "name": "YONEX Taipei Open 2026",
+      "location": "Taipei",
+      "start": "2026-07-28",
+      "end": "2026-08-02",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-victorkoreamasters2026",
+      "sport": "badminton",
+      "name": "VICTOR Korea Masters 2026",
+      "location": "Asan",
+      "start": "2026-08-04",
+      "end": "2026-08-09",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-liningchinamasters2026",
+      "sport": "badminton",
+      "name": "LI-NING China Masters 2026",
+      "location": "Shenzhen",
+      "start": "2026-09-01",
+      "end": "2026-09-06",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-polytronpontianakindonesiamasters2026",
+      "sport": "badminton",
+      "name": "POLYTRON Pontianak Indonesia Masters 2026",
+      "location": "Pontianak",
+      "start": "2026-09-01",
+      "end": "2026-09-06",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexsunrisevietnamopen2026",
+      "sport": "badminton",
+      "name": "YONEX SUNRISE Vietnam Open 2026",
+      "location": "Ho Chi Mihh",
+      "start": "2026-09-08",
+      "end": "2026-09-13",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-abudhabimasters2026cancelled",
+      "sport": "badminton",
+      "name": "Abu Dhabi Masters 2026 (Cancelled)",
+      "location": "Dubai",
+      "start": "2026-09-29",
+      "end": "2026-10-04",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-clashofclansarcticopen2026poweredbyyonex",
+      "sport": "badminton",
+      "name": "CLASH OF CLANS Arctic Open 2026 powered by YONEX",
+      "location": "Vantaa",
+      "start": "2026-10-06",
+      "end": "2026-10-11",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-victordenmarkopen2026",
+      "sport": "badminton",
+      "name": "VICTOR Denmark Open 2026",
+      "location": "Odense",
+      "start": "2026-10-13",
+      "end": "2026-10-18",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-allianzmalaysiasuper1002026",
+      "sport": "badminton",
+      "name": "ALLIANZ Malaysia Super 100 2026",
+      "location": "Iskandar Puteri",
+      "start": "2026-10-13",
+      "end": "2026-10-18",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexfrenchopen2026",
+      "sport": "badminton",
+      "name": "YONEX French Open 2026",
+      "location": "Tremblay-en-France",
+      "start": "2026-10-20",
+      "end": "2026-10-25",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 750",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-polytronkudusindonesiamasters2026",
+      "sport": "badminton",
+      "name": "POLYTRON Kudus Indonesia Masters 2026",
+      "location": "Kudus",
+      "start": "2026-10-20",
+      "end": "2026-10-25",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-hyloopen2026",
+      "sport": "badminton",
+      "name": "HYLO Open 2026",
+      "location": "Saarbrücken",
+      "start": "2026-10-27",
+      "end": "2026-11-01",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yeosuvictorkoreaopen2026",
+      "sport": "badminton",
+      "name": "YEOSU VICTOR Korea Open 2026",
+      "location": "Yeosu city",
+      "start": "2026-11-03",
+      "end": "2026-11-08",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-kumamotomastersjapan2026",
+      "sport": "badminton",
+      "name": "Kumamoto Masters Japan 2026",
+      "location": "Kumamoto",
+      "start": "2026-11-10",
+      "end": "2026-11-15",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-victorkaohsiungmasters2026",
+      "sport": "badminton",
+      "name": "VICTOR Kaohsiung Masters 2026",
+      "location": "Kaohsiung",
+      "start": "2026-11-10",
+      "end": "2026-11-15",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-lininghongkongopen2026",
+      "sport": "badminton",
+      "name": "LI-NING Hong Kong Open 2026",
+      "location": "Kai Tak",
+      "start": "2026-11-17",
+      "end": "2026-11-22",
+      "priority": 2,
+      "level": "HSBC BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-syedmodiindiainternational2026",
+      "sport": "badminton",
+      "name": "Syed Modi India International 2026",
+      "location": "Lucknow",
+      "start": "2026-11-24",
+      "end": "2026-11-29",
+      "priority": 3,
+      "level": "HSBC BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-yonexsunriseguwahatimasters2026",
+      "sport": "badminton",
+      "name": "YONEX-SUNRISE Guwahati Masters 2026",
+      "location": "Guwahati",
+      "start": "2026-12-01",
+      "end": "2026-12-06",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-odishamasters2026",
+      "sport": "badminton",
+      "name": "Odisha Masters 2026",
+      "location": "Cuttack",
+      "start": "2026-12-08",
+      "end": "2026-12-13",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2026-hsbcbwfworldtourfinals2026",
+      "sport": "badminton",
+      "name": "HSBC BWF World Tour Finals 2026",
+      "location": "Hangzhou",
+      "start": "2026-12-09",
+      "end": "2026-12-13",
+      "priority": 1,
+      "level": "HSBC BWF World Tour Finals",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2026/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "lichess-S8vEG6tw",
       "sport": "chess",
       "name": "Freestyle Friday Finals | Open",
@@ -161,6 +921,25 @@
       ]
     },
     {
+      "id": "bwf-2027-thailandmasters2027",
+      "sport": "badminton",
+      "name": "Thailand Masters 2027",
+      "location": "Bangkok",
+      "start": "2027-02-16",
+      "end": "2027-02-21",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "german-open-2027",
       "sport": "badminton",
       "name": "German Open",
@@ -199,6 +978,25 @@
       ]
     },
     {
+      "id": "bwf-2027-yonexswissopen2027",
+      "sport": "badminton",
+      "name": "YONEX Swiss Open 2027",
+      "location": "Basel",
+      "start": "2027-03-16",
+      "end": "2027-03-21",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "reykjavik-open-2027",
       "sport": "chess",
       "name": "Reykjavik Open",
@@ -208,6 +1006,44 @@
       "priority": 3,
       "source": "manual",
       "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "bwf-2027-orleansmasters2027",
+      "sport": "badminton",
+      "name": "Orleans Masters 2027",
+      "location": "Orleans",
+      "start": "2027-03-23",
+      "end": "2027-03-28",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-philippineopen2027",
+      "sport": "badminton",
+      "name": "Philippine Open 2027",
+      "location": "Manila",
+      "start": "2027-04-13",
+      "end": "2027-04-18",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "super-chess-classic-romania-2027",
@@ -230,6 +1066,25 @@
       "priority": 2,
       "source": "manual",
       "source_url": "https://grandchesstour.org/tours/2027/tournaments/2027-super-rapid-blitz-poland/"
+    },
+    {
+      "id": "bwf-2027-taipeiopen2027",
+      "sport": "badminton",
+      "name": "Taipei Open 2027",
+      "location": "Taipei",
+      "start": "2027-05-04",
+      "end": "2027-05-09",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "fide-grand-swiss-2027",
@@ -300,6 +1155,25 @@
       ]
     },
     {
+      "id": "bwf-2027-singaporebadmintonopen2027",
+      "sport": "badminton",
+      "name": "Singapore Badminton Open 2027",
+      "location": "Singapore",
+      "start": "2027-06-08",
+      "end": "2027-06-13",
+      "priority": 2,
+      "level": "BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "singapore-open-2027",
       "sport": "badminton",
       "name": "Singapore Open",
@@ -319,6 +1193,44 @@
       ]
     },
     {
+      "id": "bwf-2027-vietnamopen2027",
+      "sport": "badminton",
+      "name": "Vietnam Open 2027",
+      "location": "Ho Chi Minh City",
+      "start": "2027-06-15",
+      "end": "2027-06-20",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-chinas1002027",
+      "sport": "badminton",
+      "name": "China S100 2027",
+      "location": "TBC",
+      "start": "2027-06-22",
+      "end": "2027-06-27",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "super-rapid-blitz-croatia-2027",
       "sport": "chess",
       "name": "Super Rapid & Blitz Croatia",
@@ -328,6 +1240,25 @@
       "priority": 2,
       "source": "manual",
       "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "bwf-2027-yonexcanadaopen2027",
+      "sport": "badminton",
+      "name": "YONEX Canada Open 2027",
+      "location": "Mississauga",
+      "start": "2027-06-29",
+      "end": "2027-07-04",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
     },
     {
       "id": "fide-2027naroditskymemorialrapid",
@@ -354,6 +1285,25 @@
       "provisional": false
     },
     {
+      "id": "bwf-2027-usopen2027",
+      "sport": "badminton",
+      "name": "US Open 2027",
+      "location": "Los Angeles",
+      "start": "2027-07-06",
+      "end": "2027-07-11",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "world-championships-bwf-2027",
       "sport": "badminton",
       "name": "World Championships",
@@ -364,6 +1314,25 @@
       "source": "manual",
       "source_url": "https://badmintonworldtour.com/bwf-world-tour-calendar-2027-2028-revealed/",
       "level": "World Championships",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-macauopen2027",
+      "sport": "badminton",
+      "name": "Macau Open 2027",
+      "location": "Macau",
+      "start": "2027-08-03",
+      "end": "2027-08-08",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -449,6 +1418,44 @@
       ]
     },
     {
+      "id": "bwf-2027-kaohsiungmasters2027",
+      "sport": "badminton",
+      "name": "Kaohsiung Masters 2027",
+      "location": "Kaohsiung",
+      "start": "2027-09-14",
+      "end": "2027-09-19",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-indonesias10022027",
+      "sport": "badminton",
+      "name": "Indonesia S100 (2) 2027",
+      "location": "TBC",
+      "start": "2027-09-21",
+      "end": "2027-09-26",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "grand-chess-tour-finals-2027",
       "sport": "chess",
       "name": "Grand Chess Tour Finals",
@@ -498,6 +1505,25 @@
       ]
     },
     {
+      "id": "bwf-2027-indonesias10012027",
+      "sport": "badminton",
+      "name": "Indonesia S100 (1) 2027",
+      "location": "TBC",
+      "start": "2027-10-12",
+      "end": "2027-10-17",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "denmark-open-2027",
       "sport": "badminton",
       "name": "Denmark Open",
@@ -508,6 +1534,44 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-malaysias1002027",
+      "sport": "badminton",
+      "name": "Malaysia S100 2027",
+      "location": "TBC",
+      "start": "2027-10-19",
+      "end": "2027-10-24",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-hyloopen2027",
+      "sport": "badminton",
+      "name": "HYLO Open 2027",
+      "location": "Saarbrucken",
+      "start": "2027-10-26",
+      "end": "2027-10-31",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -555,6 +1619,25 @@
       ]
     },
     {
+      "id": "bwf-2027-australianbadmintonopen2027",
+      "sport": "badminton",
+      "name": "Australian Badminton Open 2027",
+      "location": "Sydney",
+      "start": "2027-11-16",
+      "end": "2027-11-21",
+      "priority": 2,
+      "level": "BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "australian-open-2027",
       "sport": "badminton",
       "name": "Australian Open",
@@ -574,6 +1657,25 @@
       ]
     },
     {
+      "id": "bwf-2027-syedmodiindiainternational2027",
+      "sport": "badminton",
+      "name": "Syed Modi India International 2027",
+      "location": "Lucknow",
+      "start": "2027-11-30",
+      "end": "2027-12-05",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "world-tour-finals-2027",
       "sport": "badminton",
       "name": "World Tour Finals",
@@ -584,6 +1686,44 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Finals",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2027-indias10022027",
+      "sport": "badminton",
+      "name": "India S100 (2) 2027",
+      "location": "Odisha",
+      "start": "2027-12-07",
+      "end": "2027-12-12",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-thailandmasters2028",
+      "sport": "badminton",
+      "name": "Thailand Masters 2028",
+      "location": "Bangkok",
+      "start": "2028-01-11",
+      "end": "2028-01-16",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -650,6 +1790,25 @@
       ]
     },
     {
+      "id": "bwf-2028-philippineopen2028",
+      "sport": "badminton",
+      "name": "Philippine Open 2028",
+      "location": "Manila",
+      "start": "2028-02-15",
+      "end": "2028-02-20",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "german-open-2028",
       "sport": "badminton",
       "name": "German Open",
@@ -679,6 +1838,63 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-swissopen2028",
+      "sport": "badminton",
+      "name": "Swiss Open 2028",
+      "location": "Basel",
+      "start": "2028-03-14",
+      "end": "2028-03-19",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-orleansmasters2028",
+      "sport": "badminton",
+      "name": "Orleans Masters 2028",
+      "location": "Orleans",
+      "start": "2028-03-21",
+      "end": "2028-03-26",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-taipeiopen2028",
+      "sport": "badminton",
+      "name": "Taipei Open 2028",
+      "location": "Taipei",
+      "start": "2028-05-02",
+      "end": "2028-05-07",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -764,6 +1980,101 @@
       ]
     },
     {
+      "id": "bwf-2028-vietnamopen2028",
+      "sport": "badminton",
+      "name": "Vietnam Open 2028",
+      "location": "Ho Chi Minh City",
+      "start": "2028-06-13",
+      "end": "2028-06-18",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-canadaopen2028",
+      "sport": "badminton",
+      "name": "Canada Open 2028",
+      "location": "TBC",
+      "start": "2028-06-20",
+      "end": "2028-06-25",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-usopen2028",
+      "sport": "badminton",
+      "name": "US Open 2028",
+      "location": "TBC",
+      "start": "2028-06-27",
+      "end": "2028-07-02",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-chinas1002028",
+      "sport": "badminton",
+      "name": "China S100 2028",
+      "location": "TBC",
+      "start": "2028-07-04",
+      "end": "2028-07-09",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-macauopen2028",
+      "sport": "badminton",
+      "name": "Macau Open 2028",
+      "location": "Macau",
+      "start": "2028-08-01",
+      "end": "2028-08-06",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "thailand-open-2028",
       "sport": "badminton",
       "name": "Thailand Open",
@@ -774,6 +2085,25 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-singaporebadmintonopen2028",
+      "sport": "badminton",
+      "name": "Singapore Badminton Open 2028",
+      "location": "Singapore",
+      "start": "2028-08-15",
+      "end": "2028-08-20",
+      "priority": 2,
+      "level": "BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -840,6 +2170,44 @@
       ]
     },
     {
+      "id": "bwf-2028-kaohsiungmasters2028",
+      "sport": "badminton",
+      "name": "Kaohsiung Masters 2028",
+      "location": "Kaohsiung",
+      "start": "2028-09-12",
+      "end": "2028-09-17",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-hyloopen2028",
+      "sport": "badminton",
+      "name": "HYLO Open 2028",
+      "location": "Saarbrucken",
+      "start": "2028-09-19",
+      "end": "2028-09-24",
+      "priority": 3,
+      "level": "BWF World Tour Super 300",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "arctic-open-2028",
       "sport": "badminton",
       "name": "Arctic Open",
@@ -878,6 +2246,25 @@
       ]
     },
     {
+      "id": "bwf-2028-indonesias10012028",
+      "sport": "badminton",
+      "name": "Indonesia S100 (1) 2028",
+      "location": "TBC",
+      "start": "2028-10-10",
+      "end": "2028-10-15",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "denmark-open-2028",
       "sport": "badminton",
       "name": "Denmark Open",
@@ -888,6 +2275,63 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-malaysias1002028",
+      "sport": "badminton",
+      "name": "Malaysia S100 2028",
+      "location": "TBC",
+      "start": "2028-10-17",
+      "end": "2028-10-22",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-indonesias10022028",
+      "sport": "badminton",
+      "name": "Indonesia S100 (2) 2028",
+      "location": "TBC",
+      "start": "2028-10-24",
+      "end": "2028-10-29",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-australianbadmintonopen2028",
+      "sport": "badminton",
+      "name": "Australian Badminton Open 2028",
+      "location": "Sydney",
+      "start": "2028-10-31",
+      "end": "2028-11-05",
+      "priority": 2,
+      "level": "BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -935,6 +2379,25 @@
       ]
     },
     {
+      "id": "bwf-2028-kumamotomastersjapan2028",
+      "sport": "badminton",
+      "name": "Kumamoto Masters Japan 2028",
+      "location": "Kumamoto",
+      "start": "2028-11-14",
+      "end": "2028-11-19",
+      "priority": 2,
+      "level": "BWF World Tour Super 500",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "japan-masters-2028",
       "sport": "badminton",
       "name": "Japan Masters",
@@ -954,6 +2417,25 @@
       ]
     },
     {
+      "id": "bwf-2028-syedmodiindiainternational2028",
+      "sport": "badminton",
+      "name": "Syed Modi India International 2028",
+      "location": "Lucknow",
+      "start": "2028-11-28",
+      "end": "2028-12-03",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
       "id": "world-tour-finals-2028",
       "sport": "badminton",
       "name": "World Tour Finals",
@@ -964,6 +2446,25 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Finals",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "bwf-2028-indias10022028",
+      "sport": "badminton",
+      "name": "India S100 (2) 2028",
+      "location": "Odisha",
+      "start": "2028-12-05",
+      "end": "2028-12-10",
+      "priority": 3,
+      "level": "BWF Tour Super 100",
+      "source": "bwf",
+      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",

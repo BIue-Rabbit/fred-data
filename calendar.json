@@ -3,6 +3,39 @@
   "updated": "2026-12-17",
   "events": [
     {
+      "id": "lichess-S8vEG6tw",
+      "sport": "chess",
+      "name": "Freestyle Friday Finals | Open",
+      "start": "2026-12-11",
+      "end": "2026-12-18",
+      "priority": 3,
+      "source": "lichess",
+      "source_url": "https://lichess.org/api/broadcast/top",
+      "broadcast_id": "S8vEG6tw"
+    },
+    {
+      "id": "lichess-XksmkCyx",
+      "sport": "chess",
+      "name": "Sunway Sitges 2026 | Group A",
+      "start": "2026-12-12",
+      "end": "2026-12-22",
+      "priority": 3,
+      "source": "lichess",
+      "source_url": "https://lichess.org/api/broadcast/top",
+      "broadcast_id": "XksmkCyx"
+    },
+    {
+      "id": "lichess-LAtGV6qT",
+      "sport": "chess",
+      "name": "Vugar Gashimov Memorial 2026 | Rapid",
+      "start": "2026-12-19",
+      "end": "2026-12-20",
+      "priority": 2,
+      "source": "lichess",
+      "source_url": "https://lichess.org/api/broadcast/top",
+      "broadcast_id": "LAtGV6qT"
+    },
+    {
       "id": "world-rapid-blitz-2026",
       "sport": "chess",
       "name": "World Rapid & Blitz",
@@ -12,6 +45,18 @@
       "priority": 1,
       "source": "manual",
       "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "fide-tatasteelchessindia2027",
+      "sport": "chess",
+      "name": "Tata Steel Chess India 2027",
+      "start": "2027-01-07",
+      "end": "2027-01-10",
+      "location": "Kolkata, India",
+      "priority": 2,
+      "source": "fide",
+      "source_url": "https://www.fide.com/fide-circuit-2026-2027/",
+      "provisional": false
     },
     {
       "id": "tata-steel-masters-2027",
@@ -53,6 +98,18 @@
         "WD",
         "XD"
       ]
+    },
+    {
+      "id": "fide-brazilchessseriesfloripa2027",
+      "sport": "chess",
+      "name": "Brazil Chess Series – Floripa 2027",
+      "start": "2027-01-23",
+      "end": "2027-01-31",
+      "location": "Florianópolis, Brazil",
+      "priority": 3,
+      "source": "fide",
+      "source_url": "https://www.fide.com/fide-circuit-2026-2027/",
+      "provisional": true
     },
     {
       "id": "india-open-2027",
@@ -271,6 +328,30 @@
       "priority": 2,
       "source": "manual",
       "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "fide-2027naroditskymemorialrapid",
+      "sport": "chess",
+      "name": "2027 Naroditsky Memorial – Rapid",
+      "start": "2027-07-03",
+      "end": "2027-07-03",
+      "location": "Charlotte, NC, USA",
+      "priority": 2,
+      "source": "fide",
+      "source_url": "https://www.fide.com/fide-circuit-2026-2027/",
+      "provisional": false
+    },
+    {
+      "id": "fide-2027naroditskymemorialblitz",
+      "sport": "chess",
+      "name": "2027 Naroditsky Memorial – Blitz",
+      "start": "2027-07-04",
+      "end": "2027-07-05",
+      "location": "Charlotte, NC, USA",
+      "priority": 2,
+      "source": "fide",
+      "source_url": "https://www.fide.com/fide-circuit-2026-2027/",
+      "provisional": false
     },
     {
       "id": "world-championships-bwf-2027",

@@ -7,7 +7,7 @@ import hashlib
 import json
 import math
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from frs import DISCIPLINES
@@ -18,10 +18,11 @@ from partnership_frs import (components,group,differential_update,forecast,
                              marginal,score_update,hybrid_update,trace,blend,metrics,RALLY,PARAMS)
 from context_frs import WEIGHTS,IND,EXPECTED
 
-def train(days,mode,params,as_of,chem=0.,drift_mult=1.):
+def train(days,mode,params,as_of,chem=0.,drift_mult=1.,initial=None):
     """Rows: day,index,outcome,pre-day forecast,common experience group."""
     if mode not in ('individual','rally','hybrid'): raise ValueError(mode)
-    state={}; last={}; pairs={}; players={}; out=[]
+    state,last,pairs,players=(dict(m) for m in initial) if initial is not None else ({},{},{},{})
+    out=[]
     drift,scale,power=params if mode!='hybrid' else (params[0],None,None)
     for day,rows in days:
         if day>=as_of: break
@@ -88,6 +89,24 @@ class Runtime:
             forecasts,snapshot=train(days,mode,params,as_of,chem,mult)
             traces.append(forecasts); self.states.append(snapshot)
         self.trace=blend(traces,self.weights)
+    def advance_day(self,day,rows):
+        """Apply one complete consecutive day using exactly the historical update rules.
+
+        Callers validate dates, rows, identity and duplicate coverage before invoking.
+        State is replaced only after every ensemble component succeeds. Trace contains
+        only this day's retrospective pre-day diagnostics, never prospective claims.
+        """
+        if day != self.as_of:
+            raise ValueError('Expected next exclusive-as-of day')
+        following=(date.fromisoformat(day)+timedelta(days=1)).isoformat()
+        traces=[]; snapshots=[]
+        for (mode,params,chem,mult),initial in zip(self.specs,self.states):
+            trace_rows,snapshot=train([(day,rows)],mode,params,following,chem,mult,initial)
+            traces.append(trace_rows); snapshots.append(snapshot)
+        combined=blend(traces,self.weights)
+        self.states=snapshots; self.trace=combined
+        self.as_of=following; self.t=date.fromisoformat(following).toordinal()
+
     def team(self,side,spec,snapshot):
         mode,params,chem,mult=spec; state,last,_,_=snapshot
         terms=components(tuple(sorted(side)),mode,chem); a=[]; b=[]

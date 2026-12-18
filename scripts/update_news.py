@@ -11,6 +11,8 @@ import re
 import time
 from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
+import xml.etree.ElementTree as ET
+from urllib.parse import urljoin
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -39,6 +41,7 @@ TOPICS={
     'partnership':r'\b(?:new partner(?:ship)?|split partnership|pair up|new pairing)\b',
     'results':r'\b(?:wins?|won|defeats?|downs?|beats?|champions?|finals?|semifinals?|title|silver|gold|results?|victory)\b',
     'tournament':r'\b(?:tournament|championships?|masters|open|world tour|schedule|draw|qualif(?:y|ication)|olympics?)\b',
+    'ranking':r'\b(?:rankings?|world number one|seeding|seeds?)\b',
     'administrative':r'\b(?:sponsor(?:ship)?|equipment partner|title sponsor|named .* partner)\b',
 }
 SIGNALS={'withdrawal','injury','return','retirement','partnership'}
@@ -101,12 +104,13 @@ def published(raw):
 class Article(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.titles=[]; self.dates=[]; self.ld=[]; self.in_ld=False; self.parts=[]
+        self.titles=[]; self.dates=[]; self.descriptions=[]; self.ld=[]; self.in_ld=False; self.parts=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='meta':
             k=(a.get('property') or a.get('name') or a.get('itemprop') or '').lower()
             v=a.get('content') or ''
+            if k in ('description','og:description','twitter:description') and v: self.descriptions.append(v)
             if k in ('og:title','twitter:title','headline') and v: self.titles.append(v)
             if k in ('article:published_time','datepublished','date.published','pubdate') and v: self.dates.append(v)
         if tag=='time' and (a.get('itemprop') or '').lower()=='datepublished' and a.get('datetime'):
@@ -133,6 +137,7 @@ class Article(HTMLParser):
                 if '@graph' in v: yield from walk(v['@graph'])
         for root in self.ld:
             for a in walk(root):
+                if isinstance(a.get('description'),str): self.descriptions.insert(0,a['description'])
                 if isinstance(a.get('headline'),str): self.titles.insert(0,a['headline'])
                 if isinstance(a.get('datePublished'),str): self.dates.insert(0,a['datePublished'])
         dates=[d for v in self.dates if (d:=published(v))]
@@ -156,7 +161,46 @@ def topics(title):
     return [k for k,pat in TOPICS.items() if re.search(pat,title,re.I)]
 
 
-def record(source,title,url,dt,now):
+class PlainText(HTMLParser):
+    def __init__(self): super().__init__(convert_charrefs=True); self.parts=[]
+    def handle_data(self,data): self.parts.append(data)
+
+def excerpt(title,candidates):
+    title_words=set(re.findall(r'\w+',title.casefold()))
+    for candidate in candidates:
+        parser=PlainText(); parser.feed(candidate[:4000]); plain=clean(' '.join(parser.parts))
+        words=plain.split()
+        if len(words)<7: continue
+        if len(set(re.findall(r'\w+',plain.casefold()))-title_words)<5: continue
+        if re.search(r'\b(read more|all rights reserved|subscribe|cookie policy)\b',plain,re.I): continue
+        text=' '.join(words[:18])
+        return text[:210]+('…' if len(words)>18 or len(text)>210 else '')
+    return ''
+
+def feed_descriptions(content,base):
+    if b'<!DOCTYPE' in content.upper() or b'<!ENTITY' in content.upper(): return {}
+    root=ET.fromstring(content); out={}
+    for node in root.iter():
+        if node.tag.rsplit('}',1)[-1].lower() not in ('item','entry'): continue
+        link=''; descriptions=[]
+        for field in node:
+            key=field.tag.rsplit('}',1)[-1].lower()
+            if key=='link' and field.get('rel','alternate')=='alternate':
+                link=field.get('href') or (field.text or '').strip()
+            if key in ('description','summary'): descriptions.append(''.join(field.itertext()))
+        if link:
+            u=article_url(urljoin(base,link))
+            if u: out[u]=descriptions
+    return out
+
+def context_label(tags):
+    if SIGNALS.intersection(tags): return 'Player status report - needs verification'
+    if 'ranking' in tags: return 'Ranking or seeding context'
+    if 'results' in tags: return 'Recent competition context'
+    if 'tournament' in tags: return 'Tournament or draw context'
+    return 'General badminton context'
+
+def record(source,title,url,dt,now,descriptions=()):
     if not dt or not article_url(url): return None
     title=clean(title)
     if not 8<=len(title)<=250: return None
@@ -171,7 +215,8 @@ def record(source,title,url,dt,now):
     return {'id':hashlib.sha256(u.encode()).hexdigest()[:20],
             'source':source,'title':title,'url':u,'published':value,
             'date_precision':precision,'topics':tags,
-            'review_candidate':bool(SIGNALS.intersection(tags)) and precision!='url_date'}
+            'review_candidate':bool(SIGNALS.intersection(tags)) and precision!='url_date',
+            'excerpt':excerpt(title,descriptions),'context':context_label(tags)}
 
 
 def collect(client,now):
@@ -182,6 +227,7 @@ def collect(client,now):
             if feed:
                 url,body=client.fetch(feed)
                 candidates=parse_feed(body,url)[:12]
+                descriptions_by_url=feed_descriptions(body,url)
             else:
                 url,body=client.fetch(index)
                 p=Index(url); p.feed(body.decode('utf-8','replace'))
@@ -194,20 +240,20 @@ def collect(client,now):
         for candidate in candidates:
             u=article_url(candidate['url'])
             if not u or u in seen: continue
-            title=candidate['title']; dt=None
+            title=candidate['title']; dt=None; descriptions=[]
             try:
                 if feed:
-                    dt=published(candidate.get('published'))
+                    dt=published(candidate.get('published')); descriptions=descriptions_by_url.get(u,[])
                 else:
                     final,body=client.fetch(u)
                     if not article_url(final): raise ValueError('not an article')
                     u=article_url(final)
                     parser=Article(); parser.feed(body.decode('utf-8','replace'))
                     official_title,dt=parser.fields()
-                    title=official_title or title
+                    title=official_title or title; descriptions=parser.descriptions
                     if not dt: dt=url_date(u)
                 if not dt: results['undated']+=1; continue
-                r=record(source,title,u,dt,now)
+                r=record(source,title,u,dt,now,descriptions)
                 if r:
                     seen.add(u)
                     items[r['id']]=r; results['accepted']+=1
@@ -240,6 +286,8 @@ def self_test():
     assert published('2026-12-17')==('2026-12-17','date')
     p=Article(); p.feed('<meta property="article:published_time" content="2026-12-16T00:00:00Z"><meta itemprop="datePublished" content="2026-12-17">')
     assert p.fields()[1] is None
+    assert excerpt('Player wins', ['The player won after three closely contested games in the opening round of the tournament.'])
+    assert not excerpt('Player wins', ['Player wins'])
     print('News updater self-tests passed.')
 
 

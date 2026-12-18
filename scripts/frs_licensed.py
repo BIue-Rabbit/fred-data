@@ -45,18 +45,30 @@ def fetch_dataset(directory):
         f=lookup[name]; meta=f['dataFile']
         if meta['id']!=file_id or f.get('restricted') or f.get('accessRequest'):
             raise ValueError('File ID or access changed: '+name)
-        size=int(meta['filesize']); cap=25_000_000 if name.endswith('.xlsx') else 500_000
+        # Dataverse ingests CSV as TSV; its published checksum refers to the
+        # saved original. Validate original format and size, not the derived TSV.
+        local_name=name; url=f'{BASE}/api/access/datafile/{file_id}'; download_format='stored'
+        if name=='codebook.tab':
+            if (meta.get('tabularData') is not True or meta.get('originalFileName')!='codebook.csv'
+                    or meta.get('originalFileFormat')!='text/comma-separated-values'):
+                raise ValueError('Pinned codebook original format changed; review metadata')
+            local_name='codebook.csv'; size=int(meta['originalFileSize'])
+            url+='?format=original'; download_format='original'
+        else:
+            if meta.get('tabularData'):raise ValueError('Unexpected ingested file: '+name)
+            size=int(meta['filesize'])
+        cap=25_000_000 if name.endswith('.xlsx') else 500_000
         if not 0<size<=cap: raise ValueError('Unexpected file size: '+name)
         checksum=meta.get('checksum') or {}; algo=str(checksum.get('type','')).replace('-','').lower()
         if algo not in ('md5','sha1','sha256','sha512') or not checksum.get('value'):
             raise ValueError('Missing supported checksum: '+name)
-        data=fetch(f'{BASE}/api/access/datafile/{file_id}',cap)
+        data=fetch(url,cap)
         observed=hashlib.new(algo,data).hexdigest()
         if observed.lower()!=str(checksum['value']).lower() or len(data)!=size:
-            raise ValueError('Download checksum/size mismatch: '+name)
-        (directory/name).write_bytes(data)
-        provenance['files'][name]={'id':file_id,'bytes':size,'sha256':hashlib.sha256(data).hexdigest(),'verified_checksum':algo}
-        print('Verified',name,size,'bytes',flush=True)
+            raise ValueError(f'Download checksum/size mismatch: {local_name} ({download_format}; expected {size} bytes, got {len(data)}; checksum match={observed.lower()==str(checksum["value"]).lower()})')
+        (directory/local_name).write_bytes(data)
+        provenance['files'][name]={'id':file_id,'local_name':local_name,'download_format':download_format,'bytes':size,'sha256':hashlib.sha256(data).hexdigest(),'verified_checksum':algo}
+        print('Verified',local_name,size,'bytes',flush=True)
     return provenance
 
 def norm(s): return re.sub(r'[^a-z0-9]','',str(s).lower())
@@ -419,7 +431,7 @@ def run(directory,output):
     report={'research_only':True,'source_DOI':DOI,'source_version':'3.0','attribution':'Sun, Mingchao; Zhang, Fengkai (2026). A relational dataset of international badminton singles matches with ranking and Elo measures, 2006–2025. DOI 10.7910/DVN/RSAYV5; Scientific Data DOI 10.1038/s41597-026-08408-4. CC BY 4.0. Fred analysis is a separate derivative evaluation.', 'limitations':'Singles only; historical through 2025, no current 2026 rankings. Existing FRS parameter selection used overlapping earlier history, so all metrics including 2024–2025 are retrospective rather than independent prospective validation. Excludes uncertain match completion and unsupported score rules; missing covariates are never imputed. No player names, DOBs, match rows or predictions output.'}
     try:
         report['provenance']=fetch_dataset(directory)
-        docs='\n'.join((directory/n).read_text(encoding='utf-8-sig',errors='replace') for n in ('README.txt','codebook.tab'))
+        docs='\n'.join((directory/n).read_text(encoding='utf-8-sig',errors='replace') for n in ('README.txt','codebook.csv'))
         print('Source documentation (review terms and exact variables):\n'+docs[:24000],flush=True)
         books=inspect_books(directory);matches=books['matches.xlsx'];players=books['players.xlsx']
         report['schema']={k:{'columns':list(v.columns),'rows':len(v)} for k,v in books.items()}
@@ -437,7 +449,66 @@ def run(directory,output):
     return report
 
 
+def test_download_integrity():
+    """Regression: original CSV checksum/size, raw files, and fail-closed paths."""
+    from contextlib import redirect_stdout
+    from unittest.mock import patch
+    original=b'variable,description\r\nwinner_rank,Pre-match BWF world ranking\r\n'
+    transformed=b'variable\tdescription\nwinner_rank\tPre-match BWF world ranking\n'
+    payloads={name:(original if name=='codebook.tab' else (name+' fixture').encode()) for name in FILES}
+    files=[]
+    for name,file_id in FILES.items():
+        raw=payloads[name]
+        meta={'id':file_id,'filename':name,'filesize':len(raw),'tabularData':False,
+              'checksum':{'type':'MD5','value':hashlib.md5(raw).hexdigest()}}
+        if name=='codebook.tab':
+            meta.update(tabularData=True,filesize=len(transformed),originalFileName='codebook.csv',
+                        originalFileFormat='text/comma-separated-values',originalFileSize=len(original))
+        files.append({'restricted':False,'dataFile':meta})
+    version={'versionNumber':3,'versionMinorNumber':0,'versionState':'RELEASED',
+             'license':{'uri':'https://creativecommons.org/licenses/by/4.0'},'files':files}
+    codebook=next(f['dataFile'] for f in files if f['dataFile']['filename']=='codebook.tab')
+    calls=[]
+    def fake_fetch(url,cap):
+        calls.append(url)
+        if '/api/datasets/' in url:return json.dumps({'data':{'id':1,'latestVersion':version}}).encode()
+        for name,file_id in FILES.items():
+            base=f'{BASE}/api/access/datafile/{file_id}'
+            if url==base:
+                return transformed if name=='codebook.tab' else payloads[name]
+            if name=='codebook.tab' and url==base+'?format=original':return payloads[name]
+        raise AssertionError('Unexpected download URL')
+    def test_run(expect_failure=False):
+        with tempfile.TemporaryDirectory() as td, patch.object(sys.modules[__name__],'fetch',side_effect=fake_fetch), redirect_stdout(io.StringIO()):
+            directory=Path(td)
+            if expect_failure:
+                try:fetch_dataset(directory)
+                except ValueError:
+                    assert not (directory/'codebook.csv').exists()
+                    return
+                raise AssertionError('Unverified codebook accepted')
+            result=fetch_dataset(directory)
+            assert (directory/'codebook.csv').read_bytes()==original and not (directory/'codebook.tab').exists()
+            assert all((directory/n).read_bytes()==payloads[n] for n in FILES if n!='codebook.tab')
+            assert result['files']['codebook.tab']['bytes']==len(original)
+            assert result['files']['codebook.tab']['download_format']=='original'
+            assert result['files']['codebook.tab']['sha256']==hashlib.sha256(original).hexdigest()
+            assert codebook_evidence('winner_rank',original.decode())
+    test_run()
+    assert f'{BASE}/api/access/datafile/{FILES["codebook.tab"]}?format=original' in calls
+    assert f'{BASE}/api/access/datafile/{FILES["codebook.tab"]}' not in calls
+    payloads['codebook.tab']=b'x'+original[1:];test_run(True)  # same size, wrong checksum
+    payloads['codebook.tab']=original[:-1];test_run(True)  # short body
+    payloads['codebook.tab']=transformed;test_run(True)  # wrong representation
+    payloads['codebook.tab']=original
+    codebook['originalFileFormat']='text/plain';test_run(True)  # metadata drift
+    codebook['originalFileFormat']='text/comma-separated-values'
+    codebook['originalFileSize']=500_001;test_run(True)  # bounded resource usage
+    print('Dataverse original-codebook integrity regression passed.')
+
+
 def self_test():
+    test_download_integrity()
     import pandas as pd, numpy as np
     from frs_runtime import Runtime
     from scipy.special import expit

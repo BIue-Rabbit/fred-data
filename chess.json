@@ -1,4 +1,40 @@
 {
   "version": 1,
-  "tournaments": []
+  "tournaments": [
+    {
+      "id": "reported-fide-world-2026",
+      "name": "World Chess Championship 2026",
+      "start": "2026-11-22",
+      "end": "2026-12-12",
+      "priority": 1,
+      "source_url": "https://worldchampionship.fide.com/",
+      "source_kind": "official_reported_final",
+      "fetched_at": "2026-12-19",
+      "status": "final",
+      "player_count": 2,
+      "standings_available": true,
+      "standings": [
+        {
+          "rank": 1,
+          "name": "Javokhir Sindarov",
+          "score": 7.5,
+          "played": 13
+        },
+        {
+          "rank": 2,
+          "name": "Gukesh D",
+          "score": 5.5,
+          "played": 13
+        }
+      ],
+      "players": [
+        {
+          "name": "Javokhir Sindarov"
+        },
+        {
+          "name": "Gukesh D"
+        }
+      ]
+    }
+  ]
 }

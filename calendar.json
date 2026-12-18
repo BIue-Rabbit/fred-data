@@ -1156,25 +1156,6 @@
       ]
     },
     {
-      "id": "bwf-2027-singaporebadmintonopen2027",
-      "sport": "badminton",
-      "name": "Singapore Badminton Open 2027",
-      "location": "Singapore",
-      "start": "2027-06-08",
-      "end": "2027-06-13",
-      "priority": 2,
-      "level": "BWF World Tour Super 500",
-      "source": "bwf",
-      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
-      "disciplines": [
-        "MS",
-        "WS",
-        "MD",
-        "WD",
-        "XD"
-      ]
-    },
-    {
       "id": "singapore-open-2027",
       "sport": "badminton",
       "name": "Singapore Open",
@@ -1611,25 +1592,6 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 500",
-      "disciplines": [
-        "MS",
-        "WS",
-        "MD",
-        "WD",
-        "XD"
-      ]
-    },
-    {
-      "id": "bwf-2027-australianbadmintonopen2027",
-      "sport": "badminton",
-      "name": "Australian Badminton Open 2027",
-      "location": "Sydney",
-      "start": "2027-11-16",
-      "end": "2027-11-21",
-      "priority": 2,
-      "level": "BWF World Tour Super 500",
-      "source": "bwf",
-      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2027/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",
@@ -2095,25 +2057,6 @@
       ]
     },
     {
-      "id": "bwf-2028-singaporebadmintonopen2028",
-      "sport": "badminton",
-      "name": "Singapore Badminton Open 2028",
-      "location": "Singapore",
-      "start": "2028-08-15",
-      "end": "2028-08-20",
-      "priority": 2,
-      "level": "BWF World Tour Super 500",
-      "source": "bwf",
-      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
-      "disciplines": [
-        "MS",
-        "WS",
-        "MD",
-        "WD",
-        "XD"
-      ]
-    },
-    {
       "id": "singapore-open-2028",
       "sport": "badminton",
       "name": "Singapore Open",
@@ -2323,25 +2266,6 @@
       ]
     },
     {
-      "id": "bwf-2028-australianbadmintonopen2028",
-      "sport": "badminton",
-      "name": "Australian Badminton Open 2028",
-      "location": "Sydney",
-      "start": "2028-10-31",
-      "end": "2028-11-05",
-      "priority": 2,
-      "level": "BWF World Tour Super 500",
-      "source": "bwf",
-      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
-      "disciplines": [
-        "MS",
-        "WS",
-        "MD",
-        "WD",
-        "XD"
-      ]
-    },
-    {
       "id": "australian-open-2028",
       "sport": "badminton",
       "name": "Australian Open",
@@ -2371,25 +2295,6 @@
       "source": "manual",
       "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
       "level": "Super 750",
-      "disciplines": [
-        "MS",
-        "WS",
-        "MD",
-        "WD",
-        "XD"
-      ]
-    },
-    {
-      "id": "bwf-2028-kumamotomastersjapan2028",
-      "sport": "badminton",
-      "name": "Kumamoto Masters Japan 2028",
-      "location": "Kumamoto",
-      "start": "2028-11-14",
-      "end": "2028-11-19",
-      "priority": 2,
-      "level": "BWF World Tour Super 500",
-      "source": "bwf",
-      "source_url": "https://corporate.bwfbadminton.com/events/calendar/2028/all/0/-1/",
       "disciplines": [
         "MS",
         "WS",

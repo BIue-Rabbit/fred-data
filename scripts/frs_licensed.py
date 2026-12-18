@@ -17,7 +17,7 @@ BASE='https://dataverse.harvard.edu'
 FILES={'matches.xlsx':13898740,'players.xlsx':13898737,'tournaments.xlsx':13898739,
        'codebook.tab':13898738,'README.txt':14100339}
 AGENT='FredResearch/1.0 (small noncommercial badminton research project)'
-FIT_END='2022-01-01'; CHECK_END='2024-01-01'; END='2026-01-01'
+FIT_START='2019-01-01'; FIT_END='2022-01-01'; CHECK_END='2024-01-01'; END='2026-01-01'
 class SchemaError(ValueError): pass
 
 def fetch(url,cap):
@@ -145,7 +145,7 @@ RANK_PAIRS={
 def detect(cols,pc,docs):
     m={}
     m['date']=field(cols,('match_date','date','played_date','match_day','game_date','match_datetime','matchdate'),True)
-    m['disc']=field(cols,('discipline','event','category','gender','sex','match_type','event_type','match_discipline'),True)
+    m['disc']=field(cols,('discipline','event','category','gender','sex','match_type','event_type','match_discipline','type'),True)
     m['player_id']=field(pc,ID_ALIASES,True)
     m['dob']=field(pc,('date_of_birth','birth_date','dob','birthdate','birthday','dateofbirth'))
     for a,b,mode in SIDES:
@@ -162,6 +162,8 @@ def detect(cols,pc,docs):
             break
     m['rank_date']=field(cols,('ranking_date','rank_date','ranking_week_date','bwf_ranking_date','prematch_ranking_date'))
     m['status']=field(cols,('status','match_status','result_status','match_result_status','match_state','completion_status'))
+    # Pinned Dataverse codebook: BWF21 / pt15 / pt11 / walkover / retirement / unknown.
+    m['score_format']=field(cols,('score_format',))
     m['flags']=[v for v in (field(cols,('walkover','is_walkover','wo','walkover_flag')),field(cols,('retired','retirement','is_retired','retirement_flag')),field(cols,('is_cancelled','cancelled','is_abandoned','abandoned'))) if v]
     m['match_id']=field(cols,('match_id','matchid','id','match_number','match_code'))
     m['tournament']=field(cols,('tournament_id','tournamentid','tournament_code','tournament'))
@@ -187,6 +189,15 @@ def detect(cols,pc,docs):
 
 _BAD_STATUS=re.compile(r'walk.?over|retir|withdraw|abandon|cancel|default|disqualif|\bw/?o\b|\bbye\b',re.I)
 _COMPLETE={'completed','complete','finished','played','normal','regular','finalized','finalised'}
+
+def score_format_exclusion(row,m):
+    """The documented classification is an additional gate, not score proof."""
+    if not m.get('score_format'):return None  # generic fixtures/older schemas
+    fmt=norm(cell(row,m['score_format']))
+    if fmt=='bwf21':return None
+    if fmt in ('walkover','retirement'):return 'retirement_walkover'
+    return 'nonstandard_or_unknown_score_format'
+
 
 def rejected(row,m):
     v=cell(row,m['status'])
@@ -286,6 +297,8 @@ def records(frame,players,m):
         if not ai or not bi or ai==bi or ai not in ids or bi not in ids:audit['invalid_or_unjoined_ids']+=1;continue
         w=actual_winner(row,m,ai,bi)
         if not w:audit['invalid_winner']+=1;continue
+        format_reason=score_format_exclusion(row,m)
+        if format_reason:audit[format_reason]+=1;continue
         if rejected(row,m):audit['retirement_walkover']+=1;continue
         q=verified_score(row,m,w)
         if q is None:
@@ -366,6 +379,13 @@ def block_interval(days,y,base,other):
     draws=rng.integers(0,len(totals),(1000,len(totals)));s=totals[draws].sum(axis=1);v=s[:,0]/s[:,1]
     return {'delta_log_loss':float(delta.mean()),'month_block_ci95':np.quantile(v,[.025,.975]).tolist(),'months':len(months)}
 
+def chronological_splits(days):
+    """Earlier history only warms ratings: calibration fit is 2019–2021."""
+    return [[i for i,d in enumerate(days) if FIT_START<=d<FIT_END],
+            [i for i,d in enumerate(days) if FIT_END<=d<CHECK_END],
+            [i for i,d in enumerate(days) if CHECK_END<=d<END]]
+
+
 def model_experiment(valid):
     import numpy as np
     from scipy.special import expit
@@ -395,11 +415,11 @@ def model_experiment(valid):
           ('age',('age',),{'calibrated_frs':('frs',),'frs_age':('frs','age')}),
           ('rank_age',('rank','age'),{'calibrated_frs':('frs',),'frs_rank':('frs','rank'),'frs_age':('frs','age'),'frs_rank_age':('frs','rank','age')})]:
             pop=[(r,p) for r,p in allrows if design(r,p,filterfields) is not None]
-            splits=[[i for i,(r,p) in enumerate(pop) if r[0]<FIT_END], [i for i,(r,p) in enumerate(pop) if FIT_END<=r[0]<CHECK_END],[i for i,(r,p) in enumerate(pop) if CHECK_END<=r[0]<END]]
+            dates=[r[0] for r,p in pop];splits=chronological_splits(dates)
             label=['2019-2021','2022-2023','2024-2025']; total={x:len(v) for x,v in zip(label,splits)}
             if min(total.values())<100:
                 result[d]['cohorts'][cohort]={'status':'insufficient_matched_coverage','sample_counts':total,'matched':len(pop)};continue
-            y=np.array([r[4] for r,p in pop]); pr=np.array([p for r,p in pop]);dates=[r[0] for r,p in pop]
+            y=np.array([r[4] for r,p in pop]); pr=np.array([p for r,p in pop])
             scores={};predictions={}
             predictions['frozen_frs']=pr
             for name,fields in candidates.items():
@@ -436,6 +456,7 @@ def run(directory,output):
         books=inspect_books(directory);matches=books['matches.xlsx'];players=books['players.xlsx']
         report['schema']={k:{'columns':list(v.columns),'rows':len(v)} for k,v in books.items()}
         m=detect(matches.columns,players.columns,docs);report['mapping']=m;print('Mapping:',json.dumps(m),flush=True)
+        if not m['score_format']:raise SchemaError('Pinned score_format column missing; review schema')
         valid,audit=records(matches,players,m);report['audit']=audit;print('Audit:',json.dumps(audit),flush=True)
         if not valid or min(audit['MS'],audit['WS'])<1000 or len(valid)/len(matches)<.75:
             raise SchemaError('Too little safely interpreted data; review audit rather than fit a misleading sample')
@@ -507,11 +528,43 @@ def test_download_integrity():
     print('Dataverse original-codebook integrity regression passed.')
 
 
+def test_observed_schema():
+    """Schema regression grounded in the checksum-verified V3.0 runner log."""
+    columns=['match_date','tournament_id','type','round','winner_id','score','loser_id','duration',
+             'winner_rank','loser_rank','winner_elo','loser_elo','winner_next_elo','loser_next_elo','score_format']
+    player_columns=['player_id','name','gender','association','birthday','bwf_id','height','weight','handed']
+    docs=('table,variable,key_type,data_type,definition,unit_format,notes\n'
+          'matches,winner_rank,,numeric,Pre-match BWF world ranking of winner,,\n'
+          'matches,loser_rank,,numeric,Pre-match BWF world ranking of loser,,\n')
+    m=detect(columns,player_columns,docs)
+    assert (m['disc'],m['score_format'],m['orientation'],m['dob'],m['r1'],m['r2'])==('type','score_format','winner_loser','birthday','winner_rank','loser_rank')
+    assert score_format_exclusion({'score_format':'BWF21'},m) is None
+    for fmt in ('pt15','pt11','unknown',None,''):
+        assert score_format_exclusion({'score_format':fmt},m)=='nonstandard_or_unknown_score_format'
+    for fmt in ('walkover','retirement'):
+        assert score_format_exclusion({'score_format':fmt},m)=='retirement_walkover'
+    assert chronological_splits(['2018-12-31','2019-01-01','2021-12-31','2022-01-01','2023-12-31','2024-01-01','2025-12-31','2026-01-01'])==[[1,2],[3,4],[5,6]]
+    # The source provides post-match Elo columns as well; they must never enter
+    # the rank/age design or be used as evidence for pre-match ranks.
+    guarded=detect(columns,player_columns,docs.replace('Pre-match','Post-match'))
+    assert guarded['r1'] is None and guarded['r2'] is None
+    print('Observed Dataverse schema, score-format and chronological split regressions passed.')
+    return columns,player_columns,m
+
+
 def self_test():
     test_download_integrity()
+    columns,player_columns,actual_mapping=test_observed_schema()
     import pandas as pd, numpy as np
     from frs_runtime import Runtime
     from scipy.special import expit
+    fixture_players=pd.DataFrame([{'player_id':1,'birthday':date(2000,1,1)}, {'player_id':2,'birthday':date(2002,1,1)}],columns=player_columns)
+    fixture_rows=[]
+    for i,fmt in enumerate(('BWF21','pt15','pt11','walkover','retirement','unknown','BWF21')):
+        fixture_rows.append(dict(match_date=date(2023,1,i+1),tournament_id=1,type='MS',round='R16',winner_id=1,loser_id=2,score='21-18 21-16' if i<6 else '21-18 9-5',winner_rank=3,loser_rank=5,score_format=fmt))
+    fixture_records,fixture_audit=records(pd.DataFrame(fixture_rows,columns=columns),fixture_players,actual_mapping)
+    assert len(fixture_records)==1 and fixture_records[0][5]==(42,34) and fixture_records[0][6]==(3,5)
+    assert fixture_audit['retirement_walkover']==2 and fixture_audit['nonstandard_or_unknown_score_format']==3 and fixture_audit['unverified_completion_or_score']==1
     players=pd.DataFrame({'player_id':[10,20,30],'date_of_birth':[date(2000,1,1),date(1998,1,1),date(2002,1,1)]})
     rows=[dict(match_id='one',match_date=date(2023,1,1),discipline='MS',winner_id=20,loser_id=10,score='21-18 17-21 21-16',winner_rank=3,loser_rank=5),dict(match_id='two',match_date=date(2023,1,2),discipline='MS',winner_id=10,loser_id=30,score='21-10 21-8',winner_rank=5,loser_rank=100),dict(match_id='three',match_date=date(2023,1,3),discipline='MS',winner_id=10,loser_id=20,score='21-2 RET',winner_rank=5,loser_rank=3)]
     matches=pd.DataFrame(rows+[rows[0]])

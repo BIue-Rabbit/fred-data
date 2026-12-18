@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.request import Request,urlopen,build_opener,HTTPRedirectHandler
 
 from update_news import Client,collect
+from chess_focus import priority,standings_key
 
 ROOT=Path(__file__).resolve().parents[1]
 DISC=('MS','WS','MD','WD','XD')
@@ -31,22 +32,24 @@ def select_events(events,today):
         pool=[]
         for e in events:
             if e.get('sport')!=sport or e.get('priority',3)>2: continue
+            if sport=='chess' and not priority(e['name']): continue
             start=date.fromisoformat(e['start']); end=date.fromisoformat(e['end'])
             if end<today: continue
-            pool.append((start>today,start,e['priority'],e))
+            pool.append((start>today,start,priority(e['name']) if sport=='chess' else e['priority'],e))
         pool.sort(key=lambda r:r[:3])
-        for _,_,_,e in pool[:4]:
+        for _,_,_,e in pool[:3 if sport=='chess' else 4]:
             selected.append({k:e[k] for k in ('id','sport','name','start','end','priority','location','level','source_url') if k in e})
     return sorted(selected,key=lambda e:(e['start']>today.isoformat(),e['start'],e['priority']))
 
 def chess_compact(data,today):
     rows=[]
-    for t in data.get('tournaments',[]):
+    for t in sorted(data.get('tournaments',[]),key=lambda r:standings_key(r,today)):
+        if not priority(t['name']): continue
         if date.fromisoformat(t['end'])<today-timedelta(days=14): continue
         r={k:t[k] for k in ('id','name','start','end','status','fetched_at','source_url','standings_available','priority') if k in t}
         r['standings']=[{k:p[k] for k in ('name','title','rank','score','played','rating') if k in p} for p in t.get('standings',[])[:6]]
         rows.append(r)
-    return rows[:4]
+    return rows[:3]
 
 def time_value(s):
     try:
@@ -57,7 +60,7 @@ def time_value(s):
 def update_news(old,now,force=False):
     previous=old if isinstance(old,dict) else {}
     fetched=time_value(previous.get('attempted_at'))
-    if fetched and now-fetched<timedelta(hours=6) and not force: return previous
+    if fetched and now-fetched<timedelta(hours=6) and not force and all('context' in r for r in previous.get('items',[])): return previous
     try:
         fresh=collect(Client(),now)
     except Exception as e:
@@ -68,7 +71,8 @@ def update_news(old,now,force=False):
         except (KeyError,ValueError,TypeError): return False
     rows={r['id']:r for r in previous.get('items',[]) if retain(r)}
     rows.update({r['id']:r for r in fresh['items'] if retain(r)})
-    items=sorted(rows.values(),key=lambda r:(r['published'],r['id']),reverse=True)[:12]
+    # Prioritise potentially relevant player status and sourced detail.
+    items=sorted(rows.values(),key=lambda r:(bool(r.get('review_candidate')),bool(r.get('excerpt')),r['published'],r['id']),reverse=True)[:10]
     updated=now.isoformat() if fresh['items'] else previous.get('updated_at')
     print('News new:',len(fresh['items']),'retained:',len(items))
     return {'attempted_at':now.isoformat(),'updated_at':updated,
@@ -182,8 +186,8 @@ def self_test():
     assert n==2 and missing==0 and rows[0]['discipline']=='MS' and rows[1]['p1']=='A / B'
     assert results({},datetime.now(timezone.utc),'NEVER_EXPOSE',False)['matches']==[]
     day=date(2026,12,18)
-    e=[{'sport':'chess','name':str(i),'id':str(i),'priority':1,'start':'2026-12-19','end':'2026-12-20'} for i in range(10)]
-    assert len(select_events(e,day))==4
+    e=[{'sport':'chess','name':'Tata Steel Masters '+str(i),'id':str(i),'priority':1,'start':'2026-12-19','end':'2026-12-20'} for i in range(10)]
+    assert len(select_events(e,day))==3
     try: parse_matches({'data':[],'meta':{'date':'2024-01-01'}},'2026-12-17')
     except ValueError: pass
     else: raise AssertionError('wrong API result date accepted')

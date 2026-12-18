@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "events": [
     {
       "id": "bwf-2026-petronasmalaysiaopen2026",
@@ -804,7 +804,8 @@
       "location": "Istanbul",
       "priority": 1,
       "source": "manual",
-      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027",
+      "broadcast_id": "wUgQa6Qd"
     },
     {
       "id": "fide-tatasteelchessindia2027",

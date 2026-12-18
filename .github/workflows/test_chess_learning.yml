@@ -1,0 +1,21 @@
+name: Fred Chess Learning Research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  learning-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/chess_learning_model.py --self-test
+      - run: python scripts/chess_learning_model.py --output "$RUNNER_TEMP/chess-learning.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chess-learning-research
+          path: ${{ runner.temp }}/chess-learning.json
+          retention-days: 7

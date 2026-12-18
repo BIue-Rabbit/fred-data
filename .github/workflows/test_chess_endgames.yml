@@ -1,0 +1,28 @@
+name: Fred Endgame Research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y stockfish
+      - run: python -m pip install python-chess==1.999 chess==1.11.2 zstandard==0.23.0
+      - run: python scripts/chess_endgames.py --self-test
+      - name: Fetch historical completed games
+        run: |
+          curl --fail --location --retry 2 --max-time 180 https://database.lichess.org/standard/lichess_db_standard_rated_2013-02.pgn.zst -o "$RUNNER_TEMP/2013-02.pgn.zst"
+          sha256sum "$RUNNER_TEMP/2013-02.pgn.zst"
+      - name: Evaluate endgame decisions
+        run: python scripts/chess_endgames.py --archive "$RUNNER_TEMP/2013-02.pgn.zst" --output "$RUNNER_TEMP/chess-endgame-research.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chess-endgame-research
+          path: ${{ runner.temp }}/chess-endgame-research.json
+          retention-days: 7

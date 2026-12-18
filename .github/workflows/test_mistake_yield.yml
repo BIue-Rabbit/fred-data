@@ -1,0 +1,26 @@
+name: Fred Mistake Yield Research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y stockfish
+      - run: python -m pip install python-chess==1.999 chess==1.11.2 zstandard==0.23.0
+      - run: python scripts/research_mistake_yield.py --self-test
+      - name: Fetch separate historical archive
+        run: curl --fail --location --retry 2 --max-time 180 https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst -o "$RUNNER_TEMP/2013-01.pgn.zst"
+      - name: Compare strict puzzles and ungraded reviews
+        run: python scripts/research_mistake_yield.py --archive "$RUNNER_TEMP/2013-01.pgn.zst" --deep-limit 12 --output "$RUNNER_TEMP/mistake-yield.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mistake-yield-research
+          path: ${{ runner.temp }}/mistake-yield.json
+          retention-days: 7

@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "kind": "reported_bwf_world_ranking",
+  "date": "2026-12-15",
+  "lists": {
+    "MS": {
+      "sources": [
+        "https://www.olympics.com/ioc/news/badminton-bwf-singles-world-rankings-complete-list",
+        "https://badmintok.my/rankings"
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "Anders Antonsen",
+          "country": "DEN",
+          "points": 93405,
+          "move": 2
+        },
+        {
+          "rank": 2,
+          "name": "Kunlavut Vitidsarn",
+          "country": "THA",
+          "points": 90485,
+          "move": -1
+        },
+        {
+          "rank": 3,
+          "name": "Victor Lai",
+          "country": "CAN",
+          "points": 87145,
+          "move": 1
+        },
+        {
+          "rank": 4,
+          "name": "Alex Lanier",
+          "country": "FRA",
+          "points": 85045,
+          "move": 2
+        },
+        {
+          "rank": 5,
+          "name": "Christo Popov",
+          "country": "FRA",
+          "points": 84832,
+          "move": -3
+        },
+        {
+          "rank": 6,
+          "name": "Chou Tien Chen",
+          "country": "TPE",
+          "points": 83330,
+          "move": -1
+        },
+        {
+          "rank": 7,
+          "name": "Alwi Farhan",
+          "country": "INA",
+          "points": 80019,
+          "move": 3
+        },
+        {
+          "rank": 8,
+          "name": "Jonatan Christie",
+          "country": "INA",
+          "points": 75871,
+          "move": 0
+        },
+        {
+          "rank": 9,
+          "name": "Lakshya Sen",
+          "country": "IND",
+          "points": 75083,
+          "move": 2
+        },
+        {
+          "rank": 10,
+          "name": "Kodai Naraoka",
+          "country": "JPN",
+          "points": 70990,
+          "move": -1
+        }
+      ]
+    },
+    "WS": {
+      "sources": [
+        "https://badmintonic.com/rankings/womens-singles",
+        "https://badmintok.my/rankings"
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "An Se-young",
+          "country": "KOR",
+          "points": 119287,
+          "move": 0
+        },
+        {
+          "rank": 2,
+          "name": "Wang Zhiyi",
+          "country": "CHN",
+          "points": 104889,
+          "move": 1
+        },
+        {
+          "rank": 3,
+          "name": "Akane Yamaguchi",
+          "country": "JPN",
+          "points": 103726,
+          "move": -1
+        },
+        {
+          "rank": 4,
+          "name": "Chen Yufei",
+          "country": "CHN",
+          "points": 91651,
+          "move": 0
+        },
+        {
+          "rank": 5,
+          "name": "P. V. Sindhu",
+          "country": "IND",
+          "points": 77921,
+          "move": 1
+        }
+      ]
+    },
+    "MD": {
+      "sources": [
+        "https://badmintonic.com/rankings/mens-doubles",
+        "https://badmintok.my/rankings"
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "Kim Won-ho / Seo Seung-jae",
+          "country": "KOR",
+          "points": 111499,
+          "move": 0
+        },
+        {
+          "rank": 2,
+          "name": "Fajar Alfian / Muhammad Shohibul Fikri",
+          "country": "INA",
+          "points": 96253,
+          "move": 0
+        },
+        {
+          "rank": 3,
+          "name": "Liang Weikeng / Wang Chang",
+          "country": "CHN",
+          "points": 90889,
+          "move": 0
+        },
+        {
+          "rank": 4,
+          "name": "Aaron Chia / Soh Wooi Yik",
+          "country": "MAS",
+          "points": 84654,
+          "move": 0
+        },
+        {
+          "rank": 5,
+          "name": "Goh Sze Fei / Nur Izzuddin",
+          "country": "MAS",
+          "points": 84497,
+          "move": 0
+        }
+      ]
+    },
+    "WD": {
+      "sources": [
+        "https://badmintonic.com/rankings/womens-doubles",
+        "https://badmintok.my/rankings"
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "Liu Shengshu / Tan Ning",
+          "country": "CHN",
+          "points": 118167,
+          "move": 0
+        },
+        {
+          "rank": 2,
+          "name": "Baek Ha-na / Lee So-hee",
+          "country": "KOR",
+          "points": 96434,
+          "move": 0
+        },
+        {
+          "rank": 3,
+          "name": "Yuki Fukushima / Mayu Matsumoto",
+          "country": "JPN",
+          "points": 95906,
+          "move": 0
+        },
+        {
+          "rank": 4,
+          "name": "Pearly Tan / Thinaah Muralitharan",
+          "country": "MAS",
+          "points": 86150,
+          "move": 0
+        },
+        {
+          "rank": 5,
+          "name": "Rin Iwanaga / Kie Nakanishi",
+          "country": "JPN",
+          "points": 75814,
+          "move": 0
+        }
+      ]
+    },
+    "XD": {
+      "sources": [
+        "https://badmintonic.com/rankings/mixed-doubles",
+        "https://badmintok.my/rankings"
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "Feng Yanzhe / Huang Dongping",
+          "country": "CHN",
+          "points": 110750,
+          "move": 0
+        },
+        {
+          "rank": 2,
+          "name": "Jiang Zhenbang / Wei Yaxin",
+          "country": "CHN",
+          "points": 95700,
+          "move": 0
+        },
+        {
+          "rank": 3,
+          "name": "Thom Gicquel / Delphine Delrue",
+          "country": "FRA",
+          "points": 89590,
+          "move": 0
+        },
+        {
+          "rank": 4,
+          "name": "Mathias Christiansen / Alexandra Boeje",
+          "country": "DEN",
+          "points": 88420,
+          "move": 0
+        },
+        {
+          "rank": 5,
+          "name": "Guo Xinwa / Chen Fanghui",
+          "country": "CHN",
+          "points": 79670,
+          "move": 0
+        }
+      ]
+    }
+  }
+}

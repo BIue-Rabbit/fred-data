@@ -134,11 +134,26 @@ def bwf_discover(html, year):
     if not events: raise ValueError('No recognisable BWF event rows')
     return list(events.values())
 
+# Explicit aliases observed in the manual calendar and BWF calendar.
+# Only join these records when their full date intervals agree. Keep the
+# manual event's ID, dates, priority and source, as for existing matches.
+BADMINTON_ALIASES = {
+    'singaporebadmintonopen': 'singaporeopen',
+    'australianbadmintonopen': 'australianopen',
+    'kumamotomastersjapan': 'kumamotomasters',
+    'japanmasters': 'kumamotomasters',
+}
+
 def badminton_match(a,b):
     if a['sport']!='badminton' or b['sport']!='badminton' or a['start'][:4]!=b['start'][:4]: return False
     if a['start']!=b['start'] or a['end']!=b['end']: return False
     x=re.sub(r'20\d{2}','',norm(a['name'])); y=re.sub(r'20\d{2}','',norm(b['name']))
-    return min(len(x),len(y))>=8 and (x in y or y in x)
+    if min(len(x),len(y))>=8 and (x in y or y in x):
+        return True
+    # Avoid merging different venues or distinct tournaments with similar names.
+    loc_a=norm(a.get('location') or '')
+    loc_b=norm(b.get('location') or '')
+    return bool(loc_a and loc_a==loc_b and BADMINTON_ALIASES.get(x,x)==BADMINTON_ALIASES.get(y,y))
 
 def event_key(e):
     n=norm(e['name']); y=e['start'][:4]
@@ -190,4 +205,35 @@ def main():
         print('Calendar updated')
     else: print('No changes needed')
 
-if __name__=='__main__': main()
+def self_test():
+    from copy import deepcopy
+    def event(name, source, start='2028-08-15', end='2028-08-20', location='Singapore'):
+        return dict(id=source+'-'+norm(name), sport='badminton', name=name,
+                    source=source, start=start, end=end, location=location,
+                    priority=3 if source=='manual' else 2)
+    for manual_name, official_name, location in (
+        ('Singapore Open','Singapore Badminton Open 2028','Singapore'),
+        ('Australian Open','Australian Badminton Open 2028','Sydney'),
+        ('Japan Masters','Kumamoto Masters Japan 2028','Kumamoto'),
+    ):
+        manual=event(manual_name,'manual',location=location)
+        official=event(official_name,'bwf',location=location)
+        m=[deepcopy(manual)]
+        assert badminton_match(manual,official)
+        assert merge(m,[official],[])==[manual]
+        assert merge(m,[],[official])==[manual]
+        assert merge(m,[official],[official])==[manual]
+        different_date={**official,'start':'2028-08-16'}
+        assert not badminton_match(manual,different_date)
+        assert not badminton_match(manual,{**official,'location':'Different city'})
+        assert not badminton_match(manual,{**official,'sport':'chess'})
+    assert not badminton_match(event('Thailand Open','manual'),event('Thailand Masters','bwf'))
+    print('Calendar alias self-tests passed.')
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--self-test',action='store_true')
+    if parser.parse_args().self_test: self_test()
+    else: main()
+

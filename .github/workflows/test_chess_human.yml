@@ -1,0 +1,29 @@
+name: Fred Human Chess Benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y stockfish
+      - run: python -m pip install python-chess==1.999 chess==1.11.2 zstandard==0.23.0
+      - name: Fetch two public CC0 archives
+        run: |
+          for month in 2013-01 2013-02; do
+            curl --fail --location --retry 2 --max-time 180 "https://database.lichess.org/standard/lichess_db_standard_rated_${month}.pgn.zst" -o "$RUNNER_TEMP/${month}.pgn.zst"
+          done
+          sha256sum "$RUNNER_TEMP/2013-01.pgn.zst" "$RUNNER_TEMP/2013-02.pgn.zst"
+      - name: Benchmark human moves
+        run: python scripts/benchmark_chess_human.py "$RUNNER_TEMP/2013-01.pgn.zst" "$RUNNER_TEMP/2013-02.pgn.zst" --output "$RUNNER_TEMP/chess-human-benchmark.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chess-human-benchmark
+          path: ${{ runner.temp }}/chess-human-benchmark.json
+          retention-days: 7

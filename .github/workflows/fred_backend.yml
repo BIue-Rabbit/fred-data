@@ -1,85 +1,56 @@
 name: Fred Sports Backend
 on:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish validated Fred feed (otherwise preview only)'
-        type: boolean
-        default: false
   schedule:
-    - cron: '21 */2 * * *'
+    - cron: '17,47 * * * *'
 permissions:
   contents: read
 concurrency:
-  group: fred-sports-backend
+  group: fred-sports-v1
   cancel-in-progress: false
 jobs:
+  preview:
+    if: >-
+      github.repository == 'BIue-Rabbit/fred-data' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Validate and prepare all public projections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/fred_public/run.py --preview --out "$RUNNER_TEMP/public" | tee "$RUNNER_TEMP/summary"
+          cat "$RUNNER_TEMP/summary" >> "$GITHUB_STEP_SUMMARY"
   feed:
-    if: github.event_name == 'workflow_dispatch' || vars.FRED_ENABLE_AUTO_PUBLISH == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+    if: >-
+      github.repository == 'BIue-Rabbit/fred-data' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'schedule' &&
+      vars.FRED_SPORTS_PIPELINE == 'managed-v1' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          python-version: '3.12'
-      - run: python scripts/build_fred_feed.py --self-test
-      - run: python scripts/update_news.py --self-test
-      - name: Refresh focused chess standings
-        if: github.event_name == 'workflow_dispatch'
-        run: python scripts/chess_focus.py && python scripts/update_chess.py
-      - name: Preview combined feed
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish
-        env:
-          BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
-          FRED_ALLOW_API_REPUBLICATION: ${{ vars.FRED_ALLOW_API_REPUBLICATION }}
-        run: python scripts/build_fred_feed.py --preview-api --force-news --output "$RUNNER_TEMP/fred.json"
-      - name: Upload preview
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish
-        uses: actions/upload-artifact@v4
-        with:
-          name: fred-feed-preview
-          path: ${{ runner.temp }}/fred.json
-          retention-days: 7
-      - name: Build public feed
-        if: inputs.publish || (github.event_name == 'schedule' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true')
-        env:
-          BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
-          FRED_ALLOW_API_REPUBLICATION: ${{ vars.FRED_ALLOW_API_REPUBLICATION }}
-        run: python scripts/build_fred_feed.py --publish --output fred.json
-      - name: Publish changed feed
-        if: inputs.publish || (github.event_name == 'schedule' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true')
+          persist-credentials: false
+      - name: Validate and prepare all public projections
+        shell: bash
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fred.json
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then git add chess.json; fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh Fred sports feed"
-            git pull --rebase origin main
-            git push
-          fi
-  frs-runtime:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python scripts/frs_runtime.py --self-test
-      - run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
-      - run: python scripts/frs_runtime.py --verify "$RUNNER_TEMP/matches.csv"
-  data-rights:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python scripts/check_frs_data.py
+          set -euo pipefail
+          python3 -B scripts/fred_public/run.py --out "$RUNNER_TEMP/public" | tee "$RUNNER_TEMP/summary"
+          cat "$RUNNER_TEMP/summary" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish one coherent snapshot on an approved schedule
+        if: >-
+          github.event_name == 'schedule' && vars.FRED_SPORTS_PIPELINE == 'managed-v1' &&
+          vars.FRED_ENABLE_AUTO_PUBLISH == 'true' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fred_public/publish.sh "$RUNNER_TEMP/public"

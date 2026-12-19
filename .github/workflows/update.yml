@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   update-calendar:
+    if: vars.FRED_SPORTS_PIPELINE != 'managed-v1' || vars.FRED_ENABLE_AUTO_PUBLISH != 'true'
     runs-on: ubuntu-latest
 
     steps:

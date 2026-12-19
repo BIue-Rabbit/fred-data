@@ -13,8 +13,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==2.2.6
-      - run: python scripts/chess_learning_dynamic.py --self-test
-      - run: python scripts/chess_learning_dynamic.py --output "$RUNNER_TEMP/chess-learning-dynamic.json"
+      - run: python research/chess/chess_learning_dynamic.py --self-test
+      - run: python research/chess/chess_learning_dynamic.py --output "$RUNNER_TEMP/chess-learning-dynamic.json"
       - uses: actions/upload-artifact@v4
         with:
           name: chess-learning-dynamic-research

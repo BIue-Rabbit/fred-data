@@ -18,4 +18,4 @@ jobs:
           python-version: '3.12'
 
       - name: Test data sources
-        run: python scripts/test_sources.py
+        run: python tests/sources/test_sources.py

@@ -21,7 +21,7 @@ jobs:
           done
           sha256sum "$RUNNER_TEMP/2013-01.pgn.zst" "$RUNNER_TEMP/2013-02.pgn.zst"
       - name: Benchmark human moves
-        run: python scripts/benchmark_chess_human.py "$RUNNER_TEMP/2013-01.pgn.zst" "$RUNNER_TEMP/2013-02.pgn.zst" --output "$RUNNER_TEMP/chess-human-benchmark.json"
+        run: python research/chess/benchmark_chess_human.py "$RUNNER_TEMP/2013-01.pgn.zst" "$RUNNER_TEMP/2013-02.pgn.zst" --output "$RUNNER_TEMP/chess-human-benchmark.json"
       - uses: actions/upload-artifact@v4
         with:
           name: chess-human-benchmark

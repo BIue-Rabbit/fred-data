@@ -12,4 +12,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test Elo engine
-        run: python -m unittest discover -s scripts -p test_frs.py -v
+        run: PYTHONPATH=research/badminton python -m unittest discover -s tests/badminton -p test_frs.py -v

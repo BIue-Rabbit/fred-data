@@ -13,13 +13,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install python-chess==1.999 chess==1.11.2 zstandard==0.23.0
-      - run: python scripts/chess_motifs.py --self-test
+      - run: python research/chess/chess_motifs.py --self-test
       - name: Fetch public puzzle themes
         run: |
           curl --fail --location --retry 2 --max-time 300 --max-filesize 1200000000 https://database.lichess.org/lichess_db_puzzle.csv.zst -o "$RUNNER_TEMP/puzzles.csv.zst"
           sha256sum "$RUNNER_TEMP/puzzles.csv.zst"
       - name: Benchmark tactical rules
-        run: python scripts/chess_motifs.py --archive "$RUNNER_TEMP/puzzles.csv.zst" --output "$RUNNER_TEMP/chess-motifs.json"
+        run: python research/chess/chess_motifs.py --archive "$RUNNER_TEMP/puzzles.csv.zst" --output "$RUNNER_TEMP/chess-motifs.json"
       - uses: actions/upload-artifact@v4
         with:
           name: chess-motif-benchmark

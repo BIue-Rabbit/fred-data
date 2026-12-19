@@ -112,7 +112,7 @@ This is an approximate information-based update, not exact Bayesian inference. I
 | Women's doubles | 7 | 0.25 | 2400 |
 | Mixed doubles | 7 | 0.50 | 2400 |
 
-Each discipline used the same search protocol: 6 Elo, 32 margin-Elo, 3 daily-Glicko and 21 hybrid configurations. The parameter grid and selection logic are in `scripts/hybrid_frs.py`. The final audit freezes these settings and does not tune on test rows.
+Each discipline used the same search protocol: 6 Elo, 32 margin-Elo, 3 daily-Glicko and 21 hybrid configurations. The parameter grid and selection logic are in `research/badminton/hybrid_frs.py`. The final audit freezes these settings and does not tune on test rows.
 
 ## 5. Evaluation
 
@@ -239,12 +239,12 @@ Forecasts at 84.4% mean confidence were correct about 89.8% of the time in the 8
 Use the GitHub Actions workflow **Validate Fred Rating System** or, from the repository root with Python 3.12 and the exact research CSV snapshot:
 
 ```sh
-python -m unittest discover -s scripts -p test_hybrid.py -v
-python scripts/validate_frs.py --self-test
-python scripts/validate_frs.py /path/to/matches.csv
+PYTHONPATH=research/badminton python -m unittest discover -s tests/badminton -p test_hybrid.py -v
+python research/badminton/validate_frs.py --self-test
+python research/badminton/validate_frs.py /path/to/matches.csv
 ```
 
-The audit checks the snapshot hash, verifies the forecast replay against the original implementation, and checks aggregate hybrid metrics against the previous recorded run. The workflow reports aggregate metrics only. The original hybrid grid search is reproducible with `python scripts/hybrid_frs.py /path/to/matches.csv`.
+The audit checks the snapshot hash, verifies the forecast replay against the original implementation, and checks aggregate hybrid metrics against the previous recorded run. The workflow reports aggregate metrics only. The original hybrid grid search is reproducible with `python research/badminton/hybrid_frs.py /path/to/matches.csv`.
 
 The selected configuration is now frozen; prospective evaluation, data rights, identity mapping and a compact device-facing data format are next. The eventual device will consume precomputed data rather than carry out the historical training itself.
 

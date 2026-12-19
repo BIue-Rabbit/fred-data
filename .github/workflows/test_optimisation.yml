@@ -15,4 +15,4 @@ jobs:
       - name: Download historical research dataset
         run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
       - name: Optimise Elo and evaluate held-out period
-        run: python scripts/optimise_frs.py "$RUNNER_TEMP/matches.csv"
+        run: python research/badminton/optimise_frs.py "$RUNNER_TEMP/matches.csv"

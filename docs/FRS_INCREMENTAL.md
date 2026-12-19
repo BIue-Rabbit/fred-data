@@ -4,9 +4,9 @@
 
 ## Deploy the code, not any private data
 
-Merge the four files under scripts/ and the new workflow under .github/workflows/ into the existing repository. Only frs_runtime.py replaces an existing source file; the other files are new. No other workflows, published feeds, firmware, secrets or historical research results change. Use a branch or keep the current file as rollback. No scheduled job, write permission, package installation, historical data download or public result publication is introduced by this workflow.
+The public research scripts now live in `research/badminton/`, their offline tests in `tests/badminton/` and their manual workflow in `.github/workflows/test_frs_incremental.yml`. Run the commands below from the repository root. Keep private state outside the checkout. The hashes above describe the original research snapshot.
 
-After uploading, run **Actions → Fred Incremental FRS → Run workflow** on the branch that contains the files. Select **probe_api** for one free yesterday-results request using the existing BADMINTON_API_KEY secret. Paste only the aggregate diagnostic and test output into the private development conversation. Do not copy the key. If the key is missing or the API unavailable, the diagnostics fail without updating anything. A zero-match day is useful diagnostic evidence, but not proof that the nonempty response format works. Repeat on a tournament day if necessary, not in a tight loop.
+For a manual check, run **Actions → Fred Incremental FRS → Run workflow** on the branch that contains the files. Select **probe_api** for one free yesterday-results request using the existing BADMINTON_API_KEY secret. Paste only the aggregate diagnostic and test output into the private development conversation. Do not copy the key. If the key is missing or the API unavailable, the diagnostics fail without updating anything. A zero-match day is useful diagnostic evidence, but not proof that the nonempty response format works. Repeat on a tournament day if necessary, not in a tight loop.
 
 ## Why model state, not a match database
 
@@ -24,18 +24,18 @@ The audit calls only the documented free yesterday endpoint, avoids redirects, e
 
 Use a fresh private directory **outside** the Git repository; the CLI refuses files inside repositories. Run from repository root:
 
-    python3 scripts/frs_runtime.py --self-test
-    python3 -m unittest discover -s scripts -p test_frs_incremental.py -v
+    python3 research/badminton/frs_runtime.py --self-test
+    PYTHONPATH=research/badminton python3 -m unittest discover -s tests/badminton -p test_frs_incremental.py -v
 
 Optional isolated cold-shadow smoke test, not a rating seeded with history:
 
     mkdir -m 700 "$HOME/fred-frs-private"
-    python3 scripts/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" init-shadow --as-of 2024-01-01
-    python3 scripts/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" status
+    python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" init-shadow --as-of 2024-01-01
+    python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" status
 
 Initialising from the pinned CC BY 4.0 singles dataset is a separate one-time replay. It uses the previously verified dataset download and adapter, retains only model state, scope and aggregate provenance, and stops on inadequate schema/coverage. It needs the pinned research dependencies in test_frs_licensed.yml. The API terms and underlying historical-source rights must continue to be respected. Do not run while the local chess job is using compute unless explicitly wanted; this is NOT needed for the next diagnostic. The real bootstrap has not been run as part of this patch.
 
-    python3 scripts/frs_incremental.py --state "$HOME/fred-frs-private/seed.json" bootstrap-licensed
+    python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/seed.json" bootstrap-licensed
 
 The historical state is MS/WS only, exclusive cutoff 2026-01-01. It reflects the accepted historical dataset, not proof of complete coverage of all tournaments. It cannot be described as current. A cold-shadow checkpoint supports all five model structures but has no historical doubles seed and is also not publishable. The missing 2026 period has not been bridged; the program refuses a jump to December 2026. A permitted gap source and reviewed date/ID mapping are separate prerequisites. Do not invent empty days to bypass this safeguard.
 
@@ -59,7 +59,7 @@ For a private, independently verified complete, canonical day batch, this is a f
 
 Save only the synthetic example to a local test file, then:
 
-    python3 scripts/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" apply /path/to/fixture.json
+    python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" apply /path/to/fixture.json
 
 For a real batch, the attestations must be true based on documented source/coverage and identity reconciliation; no automatic API-to-batch conversion yet. Event/round and canonical match IDs must be stable; score orientation is side A/B, winner is 1/2; nonstandard formats, walkovers and retirements must not be supplied. The caller must handle source corrections and administrative exclusions explicitly before attesting. Historical player IDs are in the dv: namespace (distinct from API IDs). New players require explicit identity evidence. Source corrections need the previous checkpoint and reviewed replay; keep a private dated checkpoint backup before important updates. Atomic replace, lock, temp readback, file and directory fsync reduce partial-write/racing risk. An error after the replace but during directory fsync can have committed; check the status before retrying. Identical finalised day is idempotent; changed day, gaps, cross-day duplicate canonical IDs after the initial seed, conflicting same-day IDs and possible duplicate fixtures are rejected. The historic seed does not contain a full deduplication index, so the validated exclusive date cutoff and correct source dates are essential. Empty verified day advances age/drift time without inventing match outcomes.
 

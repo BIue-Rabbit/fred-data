@@ -19,7 +19,7 @@ jobs:
           curl --fail --location --retry 2 --max-time 300 --max-filesize 1200000000 https://database.lichess.org/lichess_db_puzzle.csv.zst -o "$RUNNER_TEMP/puzzles.csv.zst"
           sha256sum "$RUNNER_TEMP/puzzles.csv.zst"
       - name: Verify published puzzle starts
-        run: python scripts/benchmark_chess_puzzles.py "$RUNNER_TEMP/puzzles.csv.zst" --output "$RUNNER_TEMP/puzzle-benchmark.json"
+        run: python research/chess/benchmark_chess_puzzles.py "$RUNNER_TEMP/puzzles.csv.zst" --output "$RUNNER_TEMP/puzzle-benchmark.json"
       - uses: actions/upload-artifact@v4
         with:
           name: chess-puzzle-benchmark

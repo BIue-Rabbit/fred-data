@@ -13,12 +13,26 @@ The [full calendar](calendar.json) and [curated event list](manual_events.json) 
 
 ## Operations
 
-Start with the [sports backend guide](FRED_BACKEND.md) and [workflow history](https://github.com/BIue-Rabbit/fred-data/actions). Manual runs of **Fred Sports Backend** on the current main branch are read-only previews. A preview never updates the files above.
+Start with the [sports backend guide](docs/FRED_BACKEND.md) and [workflow history](https://github.com/BIue-Rabbit/fred-data/actions). Manual runs of **Fred Sports Backend** on the current main branch are read-only previews. A preview never updates the files above.
 
 The public producer lives in [scripts/fred_public](scripts/fred_public). The separate calendar and chess collectors remain available while managed publication is off. Other manual workflows include research, diagnostics and historical experiments. They are outside the public feed refresh.
 
+## Repository map
+
+| Location | Contents |
+| --- | --- |
+| [scripts](scripts) | Public sports producer, independent collectors and their news and chess helpers |
+| [docs](docs) | Backend guide, source boundaries and FRS research notes |
+| [research/chess](research/chess) | Chess benchmarks and analysis experiments |
+| [research/badminton](research/badminton) | FRS research and evaluation code |
+| [tests/badminton](tests/badminton) | Offline model tests. Run from the repository root with `PYTHONPATH=research/badminton python3 -m unittest discover -s tests/badminton` |
+| [tests/sources](tests/sources) | Explicit network diagnostics. Keep these separate from offline test discovery |
+| [archive](archive) | Historical release checklist and retired backend helpers |
+
+The [workflow definitions](.github/workflows) remain in GitHub's required directory. The old combined builder and standalone metadata check in [archive/scripts](archive/scripts) are kept for reference. They have no active workflow callers. For a historical replay use the [pre-move revision](https://github.com/BIue-Rabbit/fred-data/tree/e6c50b5b01245505a5a631522a540e07e5da712f) with its original paths. The archived checklist records a past project state.
+
 ## Research and privacy
 
-[FRS](FRS.md), [incremental processing](FRS_INCREMENTAL.md) and [research notes](FRS_RESEARCH.md) describe independent models. Reported BWF rankings and FRS estimates are separate. The public producer has no live prediction input.
+[FRS](docs/FRS.md), [incremental processing](docs/FRS_INCREMENTAL.md) and [research notes](docs/FRS_RESEARCH.md) describe independent models. Reported BWF rankings and FRS estimates are separate. The public producer has no live prediction input.
 
 Keep personal game histories, private analysis, restricted datasets and credentials out of this public repository, including workflow logs and artefacts.

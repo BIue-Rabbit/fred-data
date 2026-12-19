@@ -14,16 +14,16 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y stockfish
       - run: python -m pip install python-chess==1.999 chess==1.11.2
-      - run: python scripts/chess_analyst_pack.py --self-test --fixture-archive "$RUNNER_TEMP/fixture.json"
-      - run: python scripts/chess_game_review.py --archives "$RUNNER_TEMP/fixture.json" --user Example --max-games 2 --output "$RUNNER_TEMP/review.json"
-      - run: python scripts/chess_analyst_pack.py --report "$RUNNER_TEMP/review.json" --demo --output "$RUNNER_TEMP/analyst-demo.txt"
+      - run: python research/chess/chess_analyst_pack.py --self-test --fixture-archive "$RUNNER_TEMP/fixture.json"
+      - run: python research/chess/chess_game_review.py --archives "$RUNNER_TEMP/fixture.json" --user Example --max-games 2 --output "$RUNNER_TEMP/review.json"
+      - run: python research/chess/chess_analyst_pack.py --report "$RUNNER_TEMP/review.json" --demo --output "$RUNNER_TEMP/analyst-demo.txt"
       - name: Verify the exact USB payload
         run: |
           python - <<'PY'
           import os, json
           from pathlib import Path
           from sys import path
-          path.insert(0, 'scripts')
+          path.insert(0, 'research/chess')
           from chess_analyst_pack import validate
           f=Path(os.environ['RUNNER_TEMP'])/'analyst-demo.txt'
           line=f.read_text()

@@ -13,8 +13,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test contextual features and regression
-        run: python scripts/context_frs.py --self-test
+        run: python research/badminton/context_frs.py --self-test
       - name: Download historical research dataset
         run: curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/SahilMotyar/bwf-match-data/main/matches.csv -o "$RUNNER_TEMP/matches.csv"
       - name: Compare geography and workload models
-        run: python scripts/context_frs.py "$RUNNER_TEMP/matches.csv"
+        run: python research/badminton/context_frs.py "$RUNNER_TEMP/matches.csv"

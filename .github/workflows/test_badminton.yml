@@ -14,4 +14,4 @@ jobs:
       - name: Test badminton API
         env:
           BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
-        run: python scripts/test_badminton.py
+        run: python tests/sources/test_badminton.py

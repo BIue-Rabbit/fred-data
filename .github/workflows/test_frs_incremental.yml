@@ -22,10 +22,10 @@ jobs:
           python-version: '3.12'
       - name: Verify unchanged frozen FRS and incremental checkpoint behaviour
         run: |
-          python scripts/frs_runtime.py --self-test
-          python -m unittest discover -s scripts -p test_frs_incremental.py -v
+          python research/badminton/frs_runtime.py --self-test
+          PYTHONPATH=research/badminton python -m unittest discover -s tests/badminton -p test_frs_incremental.py -v
       - name: Audit yesterday's results (no state or rows written)
         if: inputs.probe_api
         env:
           BADMINTON_API_KEY: ${{ secrets.BADMINTON_API_KEY }}
-        run: python scripts/frs_api_audit.py
+        run: python research/badminton/frs_api_audit.py

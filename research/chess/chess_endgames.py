@@ -1,6 +1,6 @@
 """Fred endgame diagnostics: exact immediate tactics + bounded engine evidence.
 Historical completed standard games only. Aggregate research output. Requires
-chess_mistake_puzzles.py already installed in scripts/. No tablebase claims.
+chess_mistake_puzzles.py already installed in research/chess/. No tablebase claims.
 """
 import argparse
 from collections import Counter, defaultdict

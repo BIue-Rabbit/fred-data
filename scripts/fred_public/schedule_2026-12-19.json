@@ -1,0 +1,13 @@
+{
+  "parent":"world-rapid-blitz-2026",
+  "confirmed_on":"2026-12-19",
+  "source_url":"https://www.fide.com/ticket-sales-for-the-fide-world-rapid-blitz-championships-now-open/",
+  "published":"2026-12-10T16:11:00+01:00",
+  "sections_source":"https://www.fide.com/istanbul-prepares-for-a-spectacular-end-to-the-chess-year/",
+  "sections_published":"2026-12-14",
+  "sections":["Open","Women"],
+  "events":[
+    {"id":"world-rapid-2026","name":"FIDE World Rapid 2026","start":"2026-12-26","end":"2026-12-28"},
+    {"id":"world-blitz-2026","name":"FIDE World Blitz 2026","start":"2026-12-29","end":"2026-12-30"}
+  ]
+}

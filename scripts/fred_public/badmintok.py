@@ -1,0 +1,170 @@
+"""Parse the credited public compiled tables only. No private API, photos or scripts."""
+import re
+import unicodedata
+from datetime import datetime
+from html.parser import HTMLParser
+from feed_checks import require, label, day
+from reported import DISC, rankings, final
+
+BASE = 'https://badmintok.my'
+LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
+RANK = BASE+'/rankings'
+EVENT = re.compile(r'/tournaments/(20\d\d)/[a-z0-9-]+-(\d{2,9})')
+HEADINGS = ["men's singles","women's singles","men's doubles","women's doubles","mixed doubles"]
+DATE = r'\d{1,2} [A-Z][a-z]{2} 20\d\d'
+
+
+def civil(text):
+    return datetime.strptime(text,'%d %b %Y').date()
+
+
+def display(text,limit):
+    text = text.translate(str.maketrans({'ø':'o','Ø':'O','ł':'l','Ł':'L','ß':'ss',
+                                       '’':"'",'–':'-','ı':'i','đ':'d','Đ':'D','æ':'ae','Æ':'AE'}))
+    text = ''.join(c for c in unicodedata.normalize('NFKD',text) if not unicodedata.combining(c))
+    require(text.isascii(),'unsupported display characters')
+    return label(' '.join(text.split()),limit)
+
+
+class Node:
+    def __init__(self,tag,attrs=()):
+        self.tag=tag
+        self.attrs=dict(attrs)
+        self.classes=set(self.attrs.get('class','').split())
+        self.children=[]
+        self.direct=[]
+
+    def text(self):
+        return ' '.join(''.join(self.direct).split())
+
+    def find(self,tag='',cls=''):
+        for c in self.children:
+            if (not tag or c.tag==tag) and (not cls or cls in c.classes):
+                yield c
+            yield from c.find(tag,cls)
+
+    def one(self,tag='',cls=''):
+        (node,)=self.find(tag,cls)
+        return node
+
+
+class Page(HTMLParser):
+    """Small semantic subset. Keep direct text to exclude icons, initials and game totals."""
+    VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
+    def __init__(self,html):
+        super().__init__()
+        self.stack=[Node('root')]
+        self.nodes=0
+        self.feed(html)
+        self.close()
+        require(len(self.stack)==1,'truncated HTML')
+        self.main=self.stack[0].one('main')
+
+    def handle_starttag(self,tag,attrs):
+        if tag in self.VOID:return
+        if tag!='main' and len(self.stack)==1:return
+        self.nodes+=1
+        require(self.nodes<=60000 and len(self.stack)<80,'HTML limit')
+        n=Node(tag,attrs)
+        self.stack[-1].children.append(n)
+        self.stack.append(n)
+
+    def handle_endtag(self,tag):
+        if len(self.stack)>1 and self.stack[-1].tag==tag:self.stack.pop()
+
+    def handle_data(self,data):
+        if len(self.stack)>1 and self.stack[-1].tag not in ('style','script'):
+            self.stack[-1].direct.append(data)
+
+
+def rank_table(html,today):
+    main=Page(html).main
+    issue=re.search(r'published ('+DATE+r')\b',main.one('p','lede').text())
+    require(issue,'undated rankings')
+    stamp=civil(issue[1])
+    groups=list(main.find('ol','rows'))
+    headings=[h.text().casefold().split(' ·')[0].replace('’',"'") for h in main.find('h2','h3')]
+    require(headings==HEADINGS and len(groups)==5,'ranking sections')
+    output={}
+    for d,group in zip(DISC,groups):
+        rows=[]
+        for item in list(group.find('li'))[:10 if d=='MS' else 5]:
+            name=item.one('span','t')
+            sub=re.fullmatch(r'([A-Z]{3}) · (\d{1,3}(?:,\d{3})*|\d+) pts',name.one('span','sub').text())
+            movement=item.one('span','mv').text()
+            m=re.fullmatch(r'([▲▼])\s*(\d+)',movement)
+            require(sub and (m or movement in ('–','—','-')),'unknown rank or movement')
+            delta=int(m[2])*(1 if m[1]=='▲' else -1) if m else 0
+            rows.append(dict(rank=int(item.one('span','pos').text()),name=display(name.text(),90),
+                             country=sub[1],points=int(sub[2].replace(',','')),move=delta))
+        output[d]=dict(sources=[RANK,BASE+'/about',LICENCE],rows=rows)
+    return rankings(dict(schema=1,kind='reported_bwf_world_ranking',date=stamp.isoformat(),lists=output),today)
+
+
+def season(html,year):
+    events={}
+    for a in Page(html).main.find('a','tile'):
+        path=a.attrs.get('href','')
+        m=EVENT.fullmatch(path)
+        if not m or int(m[1])!=year:continue
+        dates=re.match('('+DATE+') to ('+DATE+') · (.+)',a.one('span','sub').text())
+        if not dates:continue
+        start,end=civil(dates[1]),civil(dates[2])
+        require(end.year==year and 0<=(end-start).days<=28,'event interval')
+        name=display(a.one('span','ttl').text(),100)
+        level=a.one('span','chip').text()
+        if re.search(r'\b(junior|youth|para|team|thomas|uber|sudirman)\b',name,re.I):continue
+        importance={'Major':1,'Finals':1,'Super 1000':1,'Super 750':2,'Super 500':2}.get(level,3)
+        e=dict(id='badmintok-'+m[2],sport='badminton',name=name,priority=importance,
+               start=start.isoformat(),end=end.isoformat(),location=display(dates[3].split(',')[0],80),
+               source='badmintok',source_url=BASE+path,level=display(level,40))
+        require(e['id'] not in events or events[e['id']]==e,'event conflict')
+        events[e['id']]=e
+    require(events,'empty season')
+    return list(events.values())
+
+
+def team(node,d):
+    players=[]
+    for a in node.find('a'):
+        m=re.fullmatch(r'/players/([a-z0-9-]+)-(\d+)',a.attrs.get('href',''))
+        require(m,'missing player identity')
+        players.append((m[2],m[1].replace('-',' ').title()))
+    require(len(players)==(2 if d.endswith('D') else 1),'incomplete side')
+    return players
+
+
+def event_results(html,event,today):
+    main=Page(html).main
+    require(display(main.one('h1').text(),100)==event['name'],'event mismatch')
+    rows=[]
+    for item in main.find('li','match'):
+        meta=next(item.find('div','meta'),None)
+        if not meta:continue
+        fields=[s.text() for s in meta.find('span')]
+        if len(fields)<4 or fields[2] not in {d+' Final' for d in DISC}:continue
+        d=fields[2][:2]
+        stamp=civil(fields[3])
+        require(day(event['start'])<=stamp<=min(today,day(event['end'])),'match date')
+        sides=list(item.find('span','team'))
+        require(len(sides)==2,'missing team')
+        players=[team(v,d) for v in sides]
+        ids=[i for side in players for i,_ in side]
+        require(len(ids)==len(set(ids)),'repeated player')
+        score=item.one('span','score')
+        games=score.text().split()
+        if not 2<=len(games)<=3 or not all(re.fullmatch(r'\d{1,2}-\d{1,2}',g) for g in games):continue
+        values=[tuple(map(int,g.split('-'))) for g in games]
+        wins=[sum(a>b for a,b in values),sum(b>a for a,b in values)]
+        require(score.one('span','games').text()==f'games {wins[0]}-{wins[1]}' and
+                all(('won' in t.classes)==(wins[i]==2) for i,t in enumerate(sides)),'winner conflict')
+        r=dict(date=stamp.isoformat(),round='Final',discipline=d,tournament=event['name'],
+               source='Badmintok',source_url=event['source_url'])
+        for i in range(2):
+            r['p'+str(i+1)]=' / '.join(name for _,name in players[i])
+            r['s'+str(i+1)]=' '.join(str(g[i]) for g in values)
+        # Accept only a completed match fitting a supported scoring system.
+        try: rows.append(final(r,today))
+        except ValueError:rows.append(final(dict(r,scoring=15),today))
+    require(rows and len(set(x['discipline'] for x in rows))==len(rows),'empty or conflicting final')
+    return rows

@@ -26,7 +26,7 @@ from frs_runtime import Runtime
 from scoring_frs import legal_game
 
 SCHEMA = 1
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CAP = 64_000_000
 BATCH_CAP = 4_000_000
 MAX_MATCHES = 10_000
@@ -49,7 +49,7 @@ def digest(value):
 
 
 def model_hash():
-    return digest({name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()
+    return digest({name: hashlib.sha256((ROOT / "research" / "badminton" / name).read_bytes()
                                         .replace(b"\r\n", b"\n")).hexdigest()
                    for name in MODEL_FILES})
 

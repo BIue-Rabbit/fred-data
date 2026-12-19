@@ -12,8 +12,8 @@ The [first preview](https://github.com/BIue-Rabbit/fred-data/actions/runs/505464
 
 | Mode | Writers | Timing in UTC |
 | --- | --- | --- |
-| Default | [Update Fred Chess](.github/workflows/update_chess.yml) writes chess.json and [Update Fred Calendar](.github/workflows/update.yml) writes calendar.json | Chess at minutes 13 and 43, calendar daily at 06:23 |
-| Managed, separately approved | [Fred Sports Backend](.github/workflows/fred_backend.yml) replaces both writers and commits changed public data together | Scheduled at minutes 17 and 47, with per-source refresh intervals |
+| Default | [Update Fred Chess](../.github/workflows/update_chess.yml) writes chess.json and [Update Fred Calendar](../.github/workflows/update.yml) writes calendar.json | Chess at minutes 13 and 43, calendar daily at 06:23 |
+| Managed, separately approved | [Fred Sports Backend](../.github/workflows/fred_backend.yml) replaces both writers and commits changed public data together | Scheduled at minutes 17 and 47, with per-source refresh intervals |
 
 Leave repository variables `FRED_SPORTS_PIPELINE` and `FRED_ENABLE_AUTO_PUBLISH` unset for preview. The managed schedule requires both `FRED_SPORTS_PIPELINE=managed-v1` and `FRED_ENABLE_AUTO_PUBLISH=true`. No manual dispatch can publish through the current backend. Old workflow revisions have different permissions and controls.
 
@@ -25,7 +25,7 @@ To return to the independent schedules, set `FRED_ENABLE_AUTO_PUBLISH=false` fir
 
 ## Data contract
 
-The [producer](scripts/fred_public/run.py) validates six outputs before the scheduled writer can commit them. Only the first four are consumed by the device.
+The [producer](../scripts/fred_public/run.py) validates six outputs before the scheduled writer can commit them. Only the first four are consumed by the device.
 
 | File | Managed contents |
 | --- | --- |
@@ -46,4 +46,4 @@ An empty or failed response does not establish that no matches happened. A ranki
 
 The older combined builder, keyed diagnostics and FRS research scripts are separate from this workflow. The current producer does not republish keyed API results or download historical model data. Historical source and model investigations are documented in [FRS research](FRS_RESEARCH.md) and the [incremental checkpoint](FRS_INCREMENTAL.md).
 
-The two independent writers and the managed writer use the standard GitHub Actions bot author for new commits. The earlier label `fred-bot` came from the Git author configuration in the independent workflows. Existing commit history is preserved.
+The two independent writers and the managed writer use the standard GitHub Actions bot author for new commits.

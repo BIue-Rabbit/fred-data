@@ -15,7 +15,7 @@ The [full calendar](calendar.json) and [curated event list](manual_events.json) 
 
 Start with the [sports backend guide](docs/FRED_BACKEND.md) and [workflow history](https://github.com/BIue-Rabbit/fred-data/actions). Manual runs of **Fred Sports Backend** on the current main branch are read-only previews. A preview never updates the files above.
 
-The public producer lives in [scripts/fred_public](scripts/fred_public). The separate calendar and chess collectors remain available while managed publication is off. Other manual workflows include research, diagnostics and historical experiments. They are outside the public feed refresh.
+The public producer lives in [scripts/fred_public](scripts/fred_public). Chess, calendar and badminton run independently when authorised. All three use the same six-file snapshot. With publication off, no scheduled feed job writes. Check [source health](sports_health.json) for the latest evidence. Other manual workflows include research, diagnostics and historical experiments. They are outside the public feed refresh.
 
 ## Repository map
 
@@ -29,7 +29,7 @@ The public producer lives in [scripts/fred_public](scripts/fred_public). The sep
 | [tests/sources](tests/sources) | Explicit network diagnostics. Keep these separate from offline test discovery |
 | [archive](archive) | Historical release checklist and retired backend helpers |
 
-The [workflow definitions](.github/workflows) remain in GitHub's required directory. The old combined builder and standalone metadata check in [archive/scripts](archive/scripts) are kept for reference. They have no active workflow callers. For a historical replay use the [pre-move revision](https://github.com/BIue-Rabbit/fred-data/tree/e6c50b5b01245505a5a631522a540e07e5da712f) with its original paths. The archived checklist records a past project state.
+The [workflow definitions](.github/workflows) remain in GitHub's required directory. The old combined builder and standalone metadata check in [archive/scripts](archive/scripts) are kept for reference. They have no active workflow callers. For a historical replay use the [pre-move revision](https://github.com/BIue-Rabbit/fred-data/tree/5567e5a49b6aa11bab7c4d3a552453b88ed70923) with its original paths. The archived checklist records a past project state.
 
 ## Research and privacy
 

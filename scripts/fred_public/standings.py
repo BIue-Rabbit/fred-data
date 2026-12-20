@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from feed_checks import require, label, day, instant
 import sys
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from chess_focus import priority, standings_key
+from chess_focus import priority as device_priority, standings_key
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://lichess.org'
@@ -43,8 +43,24 @@ FINAL_ALIASES = {'fide world chess championship 2026',
 def words(name):
     return re.sub(r'[^a-z0-9]+',' ',name.casefold()).strip()
 
+def priority(name):
+    # The additional invitationals retain their real names. Older clients
+    # can use their calendar dates but filter their tables by name.
+    t=words(name)
+    if re.search(r'\b(junior|youth|cadet|amateur|senior|challengers|qualif\w*|u\d{1,2}|under \d+|o1[0-9])\b',t):
+        return 0
+    if re.search(r'\b(gashimov memorial|tata steel chess india|speed chess championship finals|prague chess festival masters|super rapid blitz (poland|croatia)|super chess classic romania)\b',t):
+        return 2
+    return device_priority(name)
+
+def format_supported(t):
+    fmt=t.get('info',{}).get('format','')
+    return (not t.get('teamTable') and isinstance(fmt,str) and not re.search(
+        r'\b(knock ?out|elimination|ko|cup|team|play ?offs?|armageddon)\b',words(fmt))
+        and (not fmt or bool(re.search(r'\b(swiss|round robin|match)\b',words(fmt)))))
+
 def board_subset(name):
-    return bool(re.search(r'\b(?:board|boards|table|tables|part)\s*\d+',name,re.I))
+    return bool(re.search(r'\b(?:(?:boards?|tables?|part)\s*(?:no\.?\s*)?#?\s*\d+|(?:top|featured|selected|first|live)\s*(?:\d+\s*)?boards?\b|(?:boards?|tables?)\s*[a-z]\b)',name,re.I))
 
 def section_format(name):
     # Lichess may put both formats in the brand and repeat one after a bar.
@@ -57,6 +73,12 @@ def display_name(name):
     t=words(name)
     if re.search(r'\b(junior|youth|cadet|amateur|senior|challengers|qualifiers?|u\d{1,2}|under \d+)\b',t):
         return name
+    # Keep the source identity and section while using the consumer's title vocabulary.
+    for pattern,title in ((r"^fide women(?: s|s)? grand prix\b","FIDE Grand Prix Women"),
+                          (r"^(?:fide )?women(?: s|s)? world chess championship\b","World Chess Championship Women"),
+                          (r"^fide women(?: s|s)? candidates(?: tournament)?\b","FIDE Candidates Women")):
+        m=re.match(pattern,t)
+        if m:return title+t[m.end():].title()
     tokens=set(t.split())
     if ('world' not in tokens or not ({'fide','championship','championships'} & tokens)
         or tokens.intersection({'team','teams','cup','school','schools','youth','seniors','junior','juniors','amateurs','cadets'})):
@@ -71,7 +93,9 @@ def display_name(name):
     # Keep the original in source_name so the displayed abbreviation does not
     # become a new source identity. Never infer Open where it is not stated.
     years=re.findall(r'\b20\d{2}\b',t)
-    return 'FIDE World '+kind+section+(' '+years[0] if years else '')
+    stage=re.search(r'\bstage (\d+)\b',t)
+    return ('FIDE World '+kind+section+(' '+years[0] if years else '')+
+            (' Stage '+stage[1] if stage else ''))
 
 def is_official_final(e):
     return (words(e.get('source_name',e['name'])) in FINAL_ALIASES
@@ -82,14 +106,19 @@ def eligible(raw,name):
     t=set(words(raw).split())
     if t & {'junior','juniors','seniors','amateurs','cadets','team','teams','school','schools','olympiad'}:
         return False  # no team table in the .25 player schema
-    if 'world' in t and t.intersection({'rapid','blitz'}) and t.intersection({'cup','schools','champions','amateur'}):
+    if 'world' in t and t.intersection({'rapid','blitz'}) and t.intersection({'cup','schools','champions','amateur','masters'}):
         return False
     if board_subset(raw):return False
-    if {'rapid','blitz'}<=t and 'world' in t and not section_format(raw):
+    if t & {'ko','knockout','knockouts','elimination','armageddon','playoff','playoffs','semifinal',
+            'quarterfinal','arena','freestyle','chess960','bullet','qualifying','qualifications'}:return False
+    if re.search(r'\b(knock out|play offs?|tie breaks?|tiebreaks?|world cup|speed chess|semi final|quarter final|group [a-z]|u\d{1,2}|o1[0-9])\b',words(raw)):return False
+    if 'stage' in t and not re.search(r'\bstage 1\b',words(raw)):return False
+    if t.intersection({'final','finals'}) and 'match' not in t:return False
+    if {'rapid','blitz'}<=t and not section_format(raw):
         return False  # never assign a four-section umbrella to an individual standings list
     if {'open','women'}<=t or {'open','womens'}<=t:
         return False
-    return bool(priority(name))
+    return bool(priority(name)) and len(name.encode())<=90
 
 
 def compact(raw):
@@ -131,37 +160,27 @@ def discover(listing,today):
         if not isinstance(raw,str) or not isinstance(bid,str) or not BID.fullmatch(bid) or tour.get('teamTable'):continue
         if len(raw.encode())>180 or not raw.isprintable():continue
         name=display_name(raw)
-        if str(tour.get('status','')).casefold() in ('postponed','cancelled','canceled','suspended'):continue
+        if str(tour.get('status','')).strip().casefold() in ('postponed','cancelled','canceled','suspended','withdrawn','revoked'):continue
         if not eligible(raw,name) or not isinstance(dates,list) or not dates:continue
-        try:
-            if any(type(x) not in (int,float) or not math.isfinite(x) for x in dates):continue
-            ds=sorted(datetime.fromtimestamp(x/1000,timezone.utc).date() for x in dates)
-        except (ValueError,TypeError,OverflowError,OSError):continue
+        if not format_supported(tour) or len(name.encode())>90:continue
+        from discovery import civil_dates
+        try:ds=civil_dates(tour)
+        except (ValueError,TypeError,KeyError,OverflowError,OSError):continue
         e={'id':'lichess-'+bid,'name':name,'source_name':raw,'start':ds[0].isoformat(),
            'end':ds[-1].isoformat(),'priority':priority(name),'broadcast_id':bid}
         if not 2024<=ds[0].year<=ds[-1].year<=2099: continue
         e['first_ms']=min(dates)
         rnd=entry.get('round')
-        if isinstance(rnd,dict) and isinstance(rnd.get('name'),str) and rnd['name'].strip():
+        fmt=tour.get('info',{}).get('format','')
+        expected=re.search(r'\b(\d+) player (?:double )?round robin\b',words(fmt))
+        if expected:e['roster']=int(expected[1])
+        if isinstance(rnd,dict) and isinstance(rnd.get('name'),str) and re.fullmatch(r'Round [1-9][0-9]{0,2} complete',rnd['name']):
             e['round']=rnd['name'].strip()[:50]
         if bid in found and e!=found[bid]: conflicts.add(bid)
         found.setdefault(bid,e)
     if conflicts: raise ValueError('conflicting broadcast identity')
     found={k:v for k,v in found.items() if in_window(v,today)}
     return found
-
-def choose_candidates(events,discovered,today):
-    by_id=dict(discovered)
-    # A linked ID on a merged MANUAL calendar umbrella can be only one of
-    # four sections. Standings must use the actual individual broadcast name.
-    for e in events:
-        bid=e.get('broadcast_id')
-        if (e.get('sport')!='chess' or e.get('source')!='lichess' or not isinstance(bid,str)
-            or not BID.fullmatch(bid) or e.get('id')!='lichess-'+bid or bid in by_id):continue
-        name=display_name(e['name'])
-        if eligible(e['name'],name) and in_window(e,today):
-            by_id[bid]={**e,'name':name,'source_name':e['name'],'priority':priority(name)}
-    return sorted(by_id.values(),key=lambda e:standings_key(e,today))
 
 def retained(old,today):
     records={}
@@ -197,35 +216,33 @@ def checked(rows):
                 0<p['played']<=999 and 0<=p['score']<=999 and p['score']*2==int(p['score']*2),
                 'ambiguous or unsupported standing')
         seen.add(key)
-    for position,p in enumerate(data['standings'],1):
+    ordered=sorted((r for r in rows if r.get('played')),key=lambda r:r['rank'])
+    for position,p in enumerate(ordered,1):
+        if position>1:
+            prev=ordered[position-2]
+            require(p['rank']!=prev['rank'] or p['score']==prev['score'],'inconsistent tie')
         require(p['rank']<=position,'missing higher ranks')
     data['standings']=[{k:p[k] for k in ('name','rank','score','played')} for p in data['standings']]
     data.pop('players')
     return data
 
-def update(events,old,listing,now,fetch_players,pause=lambda _:None):
+def update(events,old,listing,now,fetch_players,pause=lambda _:None,report=lambda *_:None):
     today=now.date(); stamp=now.isoformat(timespec='seconds')
     records=retained(old,today)
     # A quiet off-season must not destroy the last dated observation.
     for r in old:
         if r.get('standings') and priority(r['name']) and (today-day(r['end'])).days>30:
             records.setdefault(r['id'],dict(r,status='stale'))
-    try:
-        found=discover(listing,today) if listing is not None else {}
-    except (ValueError,TypeError):
-        found={}; events=[]; listing=None
-    blocked={e.get('broadcast_id') for e in events if str(e.get('status','')).casefold() in
-             ('postponed','cancelled','canceled','suspended')}
-    if listing:
-        for group in ('active','upcoming','past'):
-            entries=listing.get(group,[])
-            if isinstance(entries,dict): entries=entries.get('currentPageResults',[])
-            for row in entries:
-                tour=row.get('tour') if isinstance(row,dict) else None
-                if isinstance(tour,dict) and (tour.get('teamTable') or str(tour.get('status','')).casefold() in
-                        ('postponed','cancelled','canceled','suspended')) and isinstance(tour.get('id'),str):
-                    blocked.add(tour['id'])
-    candidates=choose_candidates(events,found,today)
+    found=discover(listing,today) if listing else {}
+    stopped={'postponed','cancelled','canceled','suspended','withdrawn','revoked'}
+    blocked={e.get('broadcast_id') for e in events if str(e.get('status','')).casefold() in stopped}
+    if listing:blocked.update(listing.get('blocked',()))
+    # A cached calendar key alone cannot attest current format, withdrawal
+    # or field completeness after a provider disappears or changes sections.
+    def order(e):
+        phase,_,when,key=standings_key(e,today)
+        return phase,e['priority'],when,key
+    candidates=sorted(found.values(),key=order)
     count=0; accepted=set()
     for e in candidates:
         if OFFICIAL_FINAL['id'] in records and is_official_final(e):continue
@@ -241,9 +258,18 @@ def update(events,old,listing,now,fetch_players,pause=lambda _:None):
         try:
             label(e['name'],90)
             if prev:
-                require(words(prev['name'])==words(e['name']) and prev['start']==e['start'],'identity conflict')
+                require(words(prev['name'])==words(e['name']) and
+                        (prev['start'],prev['end'])==(e['start'],e['end']),'identity conflict')
                 require(instant(prev['fetched_at'])<=now,'older fetch')
-            data=checked(fetch_players(bid))
+            raw=fetch_players(bid)
+            require(all(isinstance(x,dict) and type(x.get('played')) is int and x['played']>0 for x in raw),
+                    'unplayed or missing rows')
+            require(len(raw)==e.get('roster',len(raw)),'roster mismatch')
+            if 'round' in e and any(x['played']<int(e['round'].split()[1]) for x in raw):
+                # Byes and delayed updates make a round label ambiguous.
+                e=dict(e)
+                del e['round']
+            data=checked(raw)
             if prev:
                 before=prev['standings']
                 if len(before)<20:
@@ -264,6 +290,11 @@ def update(events,old,listing,now,fetch_players,pause=lambda _:None):
                     records[e['id']]=prev
             accepted.add(e['id'])
         except (ValueError,TypeError,KeyError,OSError,OverflowError,HTTPException,RecursionError) as err:
+            # Report only fixed categories, never external error text or names.
+            why='provider failure' if isinstance(err,(HTTPException,OSError)) else 'invalid or incomplete rows'
+            if str(err) in ('regression or correction','lost player','truncated','identity conflict','roster mismatch',
+                            'unplayed or missing rows','same fetch conflict'):why=str(err)
+            report('Held broadcast',bid,why)
             if isinstance(err,HTTPError) and err.code in (401,403,429):break
         pause(1)
     ranked=[]
@@ -274,7 +305,10 @@ def update(events,old,listing,now,fetch_players,pause=lambda _:None):
         ranked.append(r)
     if accepted:
         ranked=[r for r in ranked if (today-day(r['end'])).days<=30]
-    ranked.sort(key=lambda r:standings_key(r,today))
+    # Keep normal tournament order on total outage, including for cold starts.
+    ranked.sort(key=lambda r:(bool(accepted) and r.get('status')=='stale',order(r)))
+    report('Chess accepted / official finals / stale',len(accepted),
+           sum(r.get('status')=='final' for r in ranked),sum(r.get('status')=='stale' for r in ranked))
     # A stale row blocks the whole warm cache on .25. Keep it in the local
     # state but put only the fresh cohort on the public wire when available.
     return {'version':1,'tournaments':ranked[:5]},count

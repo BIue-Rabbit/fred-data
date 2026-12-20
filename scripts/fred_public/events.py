@@ -5,6 +5,16 @@ from standings import display_name, priority
 def norm(s):
     return re.sub(r'[^a-z0-9]', '', s.lower())
 
+def badminton_priority(level,default=3):
+    """Editorial priority only. Never discard a season row based on its grade."""
+    key=norm(level or '')
+    if key in {'major','olympics','olympicgames','summerolympics','worldchampionships',
+               'bwfworldchampionships','finals','worldtourfinals','bwfworldtourfinals',
+               'hsbcbwfworldtourfinals'}:return 1
+    match=re.fullmatch(r'(?:(?:hsbc)?bwf(?:world)?tour)?super(1000|750|500|300|100)',key)
+    return {'1000':1,'750':2,'500':2,'300':3,'100':3}[match[1]] if match else default
+
+
 def validate(events):
     ids=set()
     for e in events:
@@ -33,6 +43,9 @@ def badminton_match(a,b):
     if a['start']!=b['start'] or a['end']!=b['end']: return False
     x=re.sub(r'20\d{2}','',norm(a['name'])); y=re.sub(r'20\d{2}','',norm(b['name']))
     if a.get('location') and b.get('location') and norm(a['location'])!=norm(b['location']): return False
+    # A qualifier and its main draw may share a venue and date span.
+    if any(re.search(r'\b(qualif\w*|prelim\w*|junior|youth|para|u[0-9]+)\b',r['name'],re.I)
+           for r in (a,b)):return x==y
     if min(len(x),len(y))>=8 and (x==y or x.endswith(y) or y.endswith(x)):
         return True
     # Avoid merging different venues or distinct tournaments with similar names.
@@ -40,7 +53,7 @@ def badminton_match(a,b):
     loc_b=norm(b.get('location') or '')
     return bool(loc_a and loc_a==loc_b and BADMINTON_ALIASES.get(x,x)==BADMINTON_ALIASES.get(y,y))
 
-STOP={'cancelled','canceled','postponed','suspended'}
+STOP={'cancelled','canceled','postponed','suspended','withdrawn','revoked','disputed'}
 LIVE={'scheduled','active','finished','confirmed','rescheduled'}
 def status(e):
     return str(e.get('status','scheduled')).strip().casefold()
@@ -69,6 +82,11 @@ def merge(manual, previous, fresh):
         if e['id'] in result:
             current=result[e['id']]
             require(e['sport']==current['sport'],'manual ID reused across sports')
+            if status(current) in STOP:
+                # The ID identifies the event even after a display-name change.
+                # Preserve the last published name and start for older ID-less caches.
+                result[e['id']]=dict(e,status=status(current))
+                continue
             if status(e)=='rescheduled' and current.get('status')=='scheduled' and all(
                     e.get(k)==current.get(k) for k in ('start','end','name','source_url')):
                 continue  # explicit reviewed confirmation of the moved dates
@@ -107,6 +125,9 @@ def merge(manual, previous, fresh):
             same.update(status=status(e),source_url=e['source_url'])
         elif e.get('broadcast_id') and not same.get('broadcast_id'):
             same['broadcast_id']=e['broadcast_id']
+    for row in out:
+        if row['sport']=='badminton':
+            row['priority']=badminton_priority(row.get('level'),row['priority'])
     return validate(sorted(out,key=lambda x:(x['start'],x['priority'],x['id'])))
 
 
@@ -114,18 +135,23 @@ def selected(events,today,schedule):
     # Apply the verified schedule only to the 2026 Istanbul umbrella. No standings IDs inferred.
     pool=[]
     parent=next((x for x in events if x['id']==schedule['parent']),None)
-    split=parent and day(schedule['confirmed_on'])<=today
+    split=parent and day(schedule['confirmed_on'])<=today and (
+        (parent['start'],parent['end'])==('2026-12-26','2026-12-30') or
+        status(parent) in STOP|{'rescheduled','finished'})
     if split and status(parent) in LIVE-{'finished'} and (parent['start'],parent['end'])==('2026-12-26','2026-12-30'):
         for e in schedule['events']:
             if day(e['end'])<today:continue
             if any(row['id']==e['id'] and status(row) in STOP|{'finished'} for row in events): continue
-            pool.append({**e,'sport':'chess','source_url':schedule['source_url'],'location':'Istanbul',
+            marker={k:parent[k] for k in ('reinstated_revision',) if k in parent}
+            pool.append({**e,**marker,'sport':'chess','source_url':schedule['source_url'],'location':'Istanbul',
                          'priority':1,'source_published':schedule['published']})
     for e in events:
         s=status(e)
         if s not in LIVE or s=='finished' or e.get('provisional') or e['priority']>2 or day(e['end'])<today:continue
         name=e['name']
         if e['sport']=='chess':
+            if e.get('source')=='lichess' and re.search(
+                    r'\b(qualif\w*|junior|challengers|u[0-9]+|team|teams)\b',name,re.I):continue
             name=display_name(name)
             if split and (e['id']==parent['id'] or
                 (e['start'][:4]=='2026' and any(v in name.casefold() for v in ('world rapid','world blitz'))
@@ -135,12 +161,12 @@ def selected(events,today,schedule):
             if not priority(name) and e['id'] not in {'fide-tatasteelchessindia2027',
                 'super-chess-classic-romania-2027','super-rapid-blitz-poland-2027','super-rapid-blitz-croatia-2027'}: continue
         link(e['source_url'])
-        pool.append({**{k:e[k] for k in ('id','sport','start','end','priority','location','level','source_url') if k in e},
+        pool.append({**{k:e[k] for k in ('id','sport','start','end','priority','location','level','source_url','reinstated_revision') if k in e},
                      'name':label(name,100)})
     pool.sort(key=lambda e:(e['start'],e['priority'],e['id']))
     out=[]; seen=set()
     for e in pool:
-        k=(e['sport'],e['start'],e['name'].casefold())
+        k=(e['sport'],e['start'],e['end'],e['name'].casefold(),norm(e.get('location') or ''))
         if k in seen:continue
         seen.add(k)
         out.append(e)
@@ -155,6 +181,19 @@ def selected(events,today,schedule):
         kept=ongoing[:slots]
         keep.update(e['id'] for e in kept+future[:cap-len(kept)])
     out=[e for e in out if e['id'] in keep]
+    # Cancellation records do not take any active display slots. A calendar
+    # state is never a timestamped standings decision. Omission emits nothing.
+    cancelled={}
+    for e in events:
+        if status(e) not in STOP or e.get('provisional') or e['priority']>2:continue
+        link(e['source_url'])
+        if split and e['id']==parent['id']:
+            for child in schedule['events']:
+                cancelled[child['id']]=dict(child,sport='chess',status=status(e))
+        name=display_name(e['name']) if e['sport']=='chess' else e['name']
+        cancelled[e['id']]=dict(id=e['id'],sport=e['sport'],name=name,
+                                start=e['start'],end=e['end'],status=status(e))
+    out.extend(cancelled[k] for k in sorted(cancelled))
     require(len({x['id'] for x in out})==len(out),'duplicate calendar ID')
     return out
 

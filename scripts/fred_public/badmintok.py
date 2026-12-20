@@ -4,6 +4,7 @@ import unicodedata
 from datetime import datetime
 from html.parser import HTMLParser
 from feed_checks import require, label, day
+from events import badminton_priority
 from reported import DISC, rankings, final
 
 BASE = 'https://badmintok.my'
@@ -101,27 +102,54 @@ def rank_table(html,today):
     return rankings(dict(schema=1,kind='reported_bwf_world_ranking',date=stamp.isoformat(),lists=output),today)
 
 
-def season(html,year):
+def season(html,year,faults=None,protected=()):
+    """Quarantine both copies of a conflicting ID, keep independent tiles."""
     events={}
+    rejected=set()
+    # Only a positively identified lower tier can be non-blocking. A mixed ID,
+    # an unknown grade or a previously required edition remains protected.
+    required=set(protected)
     for a in Page(html).main.find('a','tile'):
         path=a.attrs.get('href','')
-        m=EVENT.fullmatch(path)
-        if not m or int(m[1])!=year:continue
-        dates=re.match('('+DATE+') to ('+DATE+') · (.+)',a.one('span','sub').text())
-        if not dates:continue
-        start,end=civil(dates[1]),civil(dates[2])
-        require(end.year==year and 0<=(end-start).days<=28,'event interval')
-        name=display(a.one('span','ttl').text(),100)
-        level=a.one('span','chip').text()
-        if re.search(r'\b(junior|youth|para|team|thomas|uber|sudirman)\b',name,re.I):continue
-        importance={'Major':1,'Finals':1,'Super 1000':1,'Super 750':2,'Super 500':2}.get(level,3)
-        e=dict(id='badmintok-'+m[2],sport='badminton',name=name,priority=importance,
-               start=start.isoformat(),end=end.isoformat(),location=display(dates[3].split(',')[0],80),
-               source='badmintok',source_url=BASE+path,level=display(level,40))
-        require(e['id'] not in events or events[e['id']]==e,'event conflict')
-        events[e['id']]=e
-    require(events,'empty season')
-    return list(events.values())
+        chips=list(a.find('span','chip'))
+        level=chips[0].text() if len(chips)==1 else ''
+        optional=badminton_priority(level,None)==3
+        match=EVENT.fullmatch(path or '')
+        if not match:
+            if not optional:rejected.add('unknown')
+            continue
+        if int(match[1])!=year:continue
+        key='badmintok-'+match[2]
+        if not optional:required.add(key)
+        try:
+            dates=re.fullmatch('('+DATE+') to ('+DATE+') · (.+)',a.one('span','sub').text())
+            require(dates,'invalid dates')
+            start,end=civil(dates[1]),civil(dates[2])
+            require(end.year==year and 0<=(end-start).days<=28,'event interval')
+            name=display(a.one('span','ttl').text(),100)
+            level=a.one('span','chip').text()
+            if re.search(r'\b(junior|youth|para|team|thomas|uber|sudirman|qualif\w*)\b',name,re.I):continue
+            importance=badminton_priority(level)
+            e=dict(id=key,sport='badminton',name=name,priority=importance,
+                   start=start.isoformat(),end=end.isoformat(),location=display(dates[3].split(',')[0],80),
+                   source='badmintok',source_url=BASE+path,level=display(level,40))
+            flags={v.strip().lower() for v in a.classes if v in ('cancelled','canceled','postponed','suspended')}
+            if 'data-status' in a.attrs:flags.add(a.attrs['data-status'].strip().lower())
+            flags.update(n.text().casefold() for n in a.find('span','status'))
+            require(len(flags)<=1 and flags<={'cancelled','canceled','postponed','suspended',
+                    'scheduled','active','finished'},'ambiguous state')
+            if flags:e['status']=flags.pop()
+            require(not re.search(r'\b(cancelled|canceled|postponed|suspended|withdrawn)\b',name,re.I),
+                    'unstructured withdrawal')
+            require(key not in events or events[key]==e,'event conflict')
+            events[key]=e
+        except (ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError):
+            rejected.add(key)
+    valid=[e for k,e in events.items() if k not in rejected]
+    if faults is not None:faults.extend(sorted(rejected & (required|{'unknown'})))
+    else:require(not rejected,'season conflict')
+    require(valid,'empty season')
+    return valid
 
 
 def team(node,d):
@@ -162,7 +190,9 @@ def scored_final(item,fields,d,event,today):
     stamp=civil(fields[3])
     require(day(event['start'])<=stamp<=min(today,day(event['end'])),'match date')
     sides=list(item.find('span','team'))
-    require(len(sides)==2,'missing team')
+    require(len(sides)==2 and not ({'withdrawn','cancelled','revoked','retired','walkover'} & item.classes)
+            and item.attrs.get('data-status','finished')=='finished','disputed result')
+    require(all(not {'lost','won'}<=v.classes for v in sides),'conflicting result')
     players=[team(v,d) for v in sides]
     ids=[i for side in players for i,_ in side]
     require(len(ids)==len(set(ids)),'repeated player')

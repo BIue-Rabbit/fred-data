@@ -7,10 +7,10 @@ HOLD = dict(status='research_validated_runtime_pending_live_data', rankings=[], 
             source='FRS research; no live rankings published')
 DISC = 'MS WS MD WD XD'
 TABLE = 'id name priority start end fetched_at round source_url status standings_available standings'
-EVENT = 'id sport start end level priority name source_url location status provisional source_published'
+EVENT = 'reinstated_revision id sport start end level priority name source_url location status provisional source_published'
 # Closed nested field sets for managed-v1 only. The producer's domain validation is still required.
 FIELDS = {
-    'calendar': 'version updated events',
+    'calendar': 'version updated calendar_revision events',
     'calendar.events': EVENT+' source disciplines broadcast_id',
     'chess': 'version tournaments retained',
     'table': TABLE+' players player_count broadcast_id source_name source_kind',
@@ -22,7 +22,7 @@ FIELDS = {
     'badminton_rankings.lists': DISC,
     'ranking': 'sources rows',
     'ranking.rows': 'country move name points rank',
-    'fred': 'schema calendar_updated events chess badminton news credits frs tournament_predictions',
+    'fred': 'schema calendar_revision calendar_updated events chess badminton news credits frs tournament_predictions',
     'fred.chess': TABLE,
     'fred.events': EVENT,
     'fred.frs': 'status rankings predictions source',
@@ -67,9 +67,33 @@ def fields(path, obj):
         else:
             fields(name,value)
 
+def revision(n):
+    need(type(n) is int and 1<=n<=4294967295)
+    return n
+
+def calendar_check(cal,feed):
+    n=revision(cal['calendar_revision'])
+    need(revision(feed['calendar_revision'])==n and cal['updated']==feed['calendar_updated'])
+    full=distinct(cal['events'])
+    compact=distinct(feed['events'])
+    need(len(compact)<=40 and len({(e['sport'],e['name'],e['start']) for e in compact.values()})==len(compact))
+    for row in list(full.values())+list(compact.values()):
+        if 'reinstated_revision' in row:
+            need(revision(row['reinstated_revision'])<=n and
+                 str(row.get('status','scheduled')).strip().lower() in
+                 ('scheduled','active','confirmed','rescheduled','finished'))
+    for k,row in compact.items():
+        src=full.get(k)
+        if src is None and k in ('world-rapid-2026','world-blitz-2026'):
+            src=full.get('world-rapid-blitz-2026')
+        need(src and src['sport']==row['sport'] and
+             src.get('reinstated_revision')==row.get('reinstated_revision'))
+    return n
+
 def audit(data):
     """Call after run.validate and before stage. Reject drift without logging input."""
     need(set(data)==OUTPUTS)
+    calendar_check(data['calendar'],data['fred'])
     for k in data:
         fields(k,data[k])
     f = data['fred']
@@ -113,7 +137,15 @@ def advisory(data, now, *, trusted, high_water, last_success):
         need(set(h['issues']) <= {'rankings','chess'})
         index = distinct(cal['events'])
         selected = distinct(f['events'])
-        rows = [e for e in selected.values() if e['sport']=='badminton']
+        rows = []
+        for e in selected.values():
+            if e['sport']!='badminton':continue
+            if e.get('status') in ('withdrawn','cancelled','canceled','revoked','suspended','postponed','disputed'):
+                src=index[e['id']]
+                need(all(e[k]==src[k] for k in ('sport','start','end','name')) and
+                     str(src.get('status','')).strip().casefold()==e['status'])
+                continue
+            rows.append(e)
         need(0<len(rows)<=4 and type(h['feed_events']['badminton']) is int
              and h['feed_events']['badminton']==len(rows))
         events = []

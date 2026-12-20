@@ -4,31 +4,11 @@ on:
     - cron: '13,43 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: fred-sports-split
   cancel-in-progress: false
 jobs:
-  update-chess:
-    if: vars.FRED_SPORTS_PIPELINE != 'split-v1' || vars.FRED_ENABLE_AUTO_PUBLISH != 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Update chess standings
-        run: python scripts/update_chess.py
-      - name: Save results
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add chess.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Update Fred chess standings'
-            git pull --rebase origin main
-            git push
-          fi
   chess-snapshot:
     if: >-
       github.repository == 'BIue-Rabbit/fred-data' &&

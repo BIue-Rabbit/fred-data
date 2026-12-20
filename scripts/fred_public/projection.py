@@ -6,12 +6,18 @@ from hashlib import sha256
 from events import selected
 def chess_compact(data,today):
     rows=[]
-    for t in data['tournaments'][:3]:
+    for t in data['tournaments']:
+        if 'standings' not in t:
+            # run.valid_tables validates the exact three-field hold shape.
+            rows.append(dict(t))
+            continue
+        if len(rows)>=3:continue
         label(t['name'],90); label(t['id'],120); link(t['source_url'])
         require(day(t['start'])<=today and day(t['start'])<=day(t['end']) and priority(t['name'])
                 and t['standings'] and t['status'] in ('stale','available','final'),'invalid tournament')
         r={k:t[k] for k in ('id','name','start','end','status','fetched_at','source_url','standings_available','priority','round') if k in t}
-        r['standings']=[{k:p[k] for k in ('name','rank','score','played')} for p in t['standings'][:5]]
+        # .31 rejects a five-to-six row change at an identical observation time.
+        r['standings']=[{k:p[k] for k in ('name','rank','score','played')} for p in t['standings'][:6]]
         rows.append(r)
     return rows
 
@@ -44,6 +50,12 @@ def bulletins(previous,ranks,recent,today):
         add('rank-'+d,ranks['date'],d+' world No. 1  '+x['name'],
             'Badmintok' if url.startswith('https://badmintok.my/') else 'Reported BWF ranking',
             url,f"{x['country']}  {x['points']:,} points, {move} from the previous ranking.")
+    doubles=('MD','WD','XD')
+    sources={ranks['lists'][d]['sources'][0] for d in doubles}
+    if len(sources)==1 and sources=={'https://badmintok.my/rankings'}:
+        text='   '.join(d+'  '+ranks['lists'][d]['rows'][0]['name'] for d in doubles)
+        if len(text.encode())<=210:
+            add('rank-pairs',ranks['date'],'Doubles world No. 1 pairs','Badmintok',sources.pop(),text)
     for m in recent['matches']:
         a,b=[list(map(int,m[k].split())) for k in ('s1','s2')]
         if sum(x>y for x,y in zip(a,b))==2:
@@ -59,10 +71,16 @@ def bulletins(previous,ranks,recent,today):
     has_current=bool(records)
     for r in previous['items']:
         if r.get('kind')=='results_digest' and has_current: continue
-        if has_current and (today-day(r['published'][:10])).days>30:continue
+
         row={k:r[k] for k in ('id','title','published','date_precision','source','url','kind','excerpt','review_candidate','date_basis','source_published') if k in r}
-        label(row['title'],190);link(row['url']);label(row['source'],45)
-        require(day(row['published'][:10])<=today,'future headline')
+        try:
+            if has_current and (today-day(row['published'][:10])).days>30:continue
+            label(row['id'],120)
+            label(row['title'],190);link(row['url']);label(row['source'],45)
+            require(day(row['published'][:10])<=today,'future headline')
+            if not row.get('excerpt'):row.pop('excerpt',None)
+            elif len(row['excerpt'].encode())>210:row.pop('excerpt')
+        except (TypeError,AttributeError,KeyError,ValueError):continue
         records.setdefault(row['id'],row)
     items=sorted(records.values(),key=lambda x:(x.get('kind')=='results_digest',x['published'],x['id']),reverse=True)[:8]
     fresh=any(r.get('kind')=='results_digest' and (today-day(r['published'][:10])).days<=10 for r in items)
@@ -82,7 +100,7 @@ def tables(data):
 
 def build(previous,cal,chess,ranks,recent,now,schedule):
     today=now.date()
-    return size({'schema':1,'calendar_updated':cal['updated'],
+    return size({'schema':1,'calendar_updated':cal['updated'],'calendar_revision':cal['calendar_revision'],
         'events':selected(cal['events'],today,schedule),'chess':chess_compact(chess,today),
         'badminton':{'status':'not_published','matches':[],'source':'See badminton_recent.json'},
         'news':bulletins(previous['news'],ranks,recent,today),'credits':[CREDIT],

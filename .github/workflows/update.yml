@@ -7,40 +7,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: fred-sports-split
   cancel-in-progress: false
 
 jobs:
-  update-calendar:
-    if: vars.FRED_SPORTS_PIPELINE != 'split-v1' || vars.FRED_ENABLE_AUTO_PUBLISH != 'true'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Update calendar
-        run: python scripts/update_calendar.py
-
-      - name: Save changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add calendar.json
-          if git diff --cached --quiet; then
-            echo "Fred is already up to date"
-          else
-            git commit -m "Update Fred tournament calendar"
-            git push
-          fi
   calendar-snapshot:
     if: >-
       github.repository == 'BIue-Rabbit/fred-data' &&

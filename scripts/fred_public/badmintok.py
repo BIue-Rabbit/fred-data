@@ -138,33 +138,46 @@ def event_results(html,event,today):
     main=Page(html).main
     require(display(main.one('h1').text(),100)==event['name'],'event mismatch')
     rows=[]
+    seen=set()
+    rejected=set()
     for item in main.find('li','match'):
         meta=next(item.find('div','meta'),None)
         if not meta:continue
         fields=[s.text() for s in meta.find('span')]
         if len(fields)<4 or fields[2] not in {d+' Final' for d in DISC}:continue
         d=fields[2][:2]
-        stamp=civil(fields[3])
-        require(day(event['start'])<=stamp<=min(today,day(event['end'])),'match date')
-        sides=list(item.find('span','team'))
-        require(len(sides)==2,'missing team')
-        players=[team(v,d) for v in sides]
-        ids=[i for side in players for i,_ in side]
-        require(len(ids)==len(set(ids)),'repeated player')
-        score=item.one('span','score')
-        games=score.text().split()
-        if not 2<=len(games)<=3 or not all(re.fullmatch(r'\d{1,2}-\d{1,2}',g) for g in games):continue
-        values=[tuple(map(int,g.split('-'))) for g in games]
-        wins=[sum(a>b for a,b in values),sum(b>a for a,b in values)]
-        require(score.one('span','games').text()==f'games {wins[0]}-{wins[1]}' and
-                all(('won' in t.classes)==(wins[i]==2) for i,t in enumerate(sides)),'winner conflict')
-        r=dict(date=stamp.isoformat(),round='Final',discipline=d,tournament=event['name'],
-               source='Badmintok',source_url=event['source_url'])
-        for i in range(2):
-            r['p'+str(i+1)]=' / '.join(name for _,name in players[i])
-            r['s'+str(i+1)]=' '.join(str(g[i]) for g in values)
-        # Accept only a completed match fitting a supported scoring system.
-        try: rows.append(final(r,today))
-        except ValueError:rows.append(final(dict(r,scoring=15),today))
-    require(rows and len(set(x['discipline'] for x in rows))==len(rows),'empty or conflicting final')
+        if d in seen:
+            rejected.add(d)
+            continue
+        seen.add(d)
+        try:
+            rows.append(scored_final(item,fields,d,event,today))
+        except (ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError):
+            rejected.add(d)
+    rows=[row for row in rows if row['discipline'] not in rejected]
+    require(rows,'no verified final')
     return rows
+
+def scored_final(item,fields,d,event,today):
+    stamp=civil(fields[3])
+    require(day(event['start'])<=stamp<=min(today,day(event['end'])),'match date')
+    sides=list(item.find('span','team'))
+    require(len(sides)==2,'missing team')
+    players=[team(v,d) for v in sides]
+    ids=[i for side in players for i,_ in side]
+    require(len(ids)==len(set(ids)),'repeated player')
+    score=item.one('span','score')
+    games=score.text().split()
+    if not 2<=len(games)<=3 or not all(re.fullmatch(r'\d{1,2}-\d{1,2}',g) for g in games):raise ValueError('unsupported final score')
+    values=[tuple(map(int,g.split('-'))) for g in games]
+    wins=[sum(a>b for a,b in values),sum(b>a for a,b in values)]
+    require(score.one('span','games').text()==f'games {wins[0]}-{wins[1]}' and
+            all(('won' in t.classes)==(wins[i]==2) for i,t in enumerate(sides)),'winner conflict')
+    r=dict(date=stamp.isoformat(),round='Final',discipline=d,tournament=event['name'],
+           source='Badmintok',source_url=event['source_url'])
+    for i in range(2):
+        r['p'+str(i+1)]=' / '.join(name for _,name in players[i])
+        r['s'+str(i+1)]=' '.join(str(g[i]) for g in values)
+    # Accept only a completed match fitting a supported scoring system.
+    try: return final(r,today)
+    except ValueError:return final(dict(r,scoring=15),today)

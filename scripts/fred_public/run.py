@@ -392,9 +392,10 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
 
     if day(ranks['date'])<expected:issues.add('rankings')
 
-    # Read a season index at most daily in normal operation. Two eligible
+    # Leave eight hours for delayed schedules before the 24h reader cutoff.
+    # Keep the existing failure backoff and request budget. Two eligible
     # event pages per cycle, ordered by level and end date. No history rebuild.
-    if role in ('all','badminton') and due('badminton',11 if 'badminton' in issues else 23):
+    if role in ('all','badminton') and due('badminton',11 if 'badminton' in issues else 16):
         seasons=[]
         good=True
         for year in ([today.year-1,today.year] if today.timetuple().tm_yday<=14 else [today.year]):

@@ -67,6 +67,11 @@ def merge(manual, previous, fresh):
     result={x['id']:dict(x) for x in manual}
     for e in previous:
         if e['id'] in result:
+            current=result[e['id']]
+            require(e['sport']==current['sport'],'manual ID reused across sports')
+            if status(e)=='rescheduled' and current.get('status')=='scheduled' and all(
+                    e.get(k)==current.get(k) for k in ('start','end','name','source_url')):
+                continue  # explicit reviewed confirmation of the moved dates
             if status(e) in STOP|{'rescheduled','finished'} and status(result[e['id']]) not in STOP|{'rescheduled','finished'}:
                 result[e['id']]=dict(e)
             elif equivalent(result[e['id']],e) and e.get('broadcast_id'):
@@ -88,6 +93,7 @@ def merge(manual, previous, fresh):
             if status(old) in STOP|{'finished'} and s not in STOP|{'rescheduled'}: continue
             if s!='rescheduled':
                 require((old['start'],old['end'])==(e['start'],e['end']),'unconfirmed date change')
+            if status(old)=='rescheduled' and s=='scheduled' and e.get('status')!='scheduled':continue
             if old.get('source')=='manual' and s not in STOP|{'rescheduled','finished'}: continue
         result[k]=dict(e)
         if old and old.get('broadcast_id') and 'broadcast_id' not in e:
@@ -152,3 +158,28 @@ def selected(events,today,schedule):
     require(len({x['id'] for x in out})==len(out),'duplicate calendar ID')
     return out
 
+
+# BWF World Tour edition pages and date ranges checked on 20 December 2026.
+# Preserve the curated ID and the original source for any unreviewed change.
+BWF_CALENDAR = ('https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/'
+                'BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf')
+BWF_TOUR = 'https://bwfworldtour.bwfbadminton.com/tournament/'
+EDITIONS = {
+    'malaysia-open-2027': ('Malaysia Open','Kuala Lumpur','2027-01-21','2027-01-31',
+                           '5945/petronas-malaysia-open-2027/'),
+    'india-open-2027': ('India Open','Delhi','2027-02-02','2027-02-07',
+                        '5947/yonex-india-open-2027/'),
+    'all-england-2027': ('All England Open','Birmingham','2027-03-04','2027-03-14',
+                         '5966/all-england-open-badminton-championships-2027/'),
+    'hong-kong-open-2027': ('Hong Kong Open','Hong Kong','2027-05-18','2027-05-23',
+                            '5962/hong-kong-open-2027/'),
+}
+
+def edition_source(row):
+    binding=EDITIONS.get(row['id'])
+    if (binding and row['sport']=='badminton' and row.get('source')=='manual'
+            and row.get('source_url')==BWF_CALENDAR and not row.get('provisional')
+            and status(row) in ('scheduled','confirmed','active','finished')
+            and tuple(row.get(k) for k in ('name','location','start','end'))==binding[:4]):
+        return dict(row,source_url=BWF_TOUR+binding[4])
+    return row

@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from http.client import HTTPException
 from feed_checks import require, read, day, instant, label, link, wire, size
-from transport import Public, LIST
+from transport import Public
 import badmintok as bm
 import events
 import standings as pro
@@ -65,13 +65,13 @@ def chess_dates(listing,today):
             bid=t.get('id'); raw=t.get('name','')
             if not isinstance(bid,str) or not pro.BID.fullmatch(bid) or not isinstance(raw,str):continue
             name=pro.display_name(raw)
-            if pro.board_subset(raw):continue
+            if pro.board_subset(raw) or t.get('teamTable'):continue
             if not pro.priority(name) or not t.get('dates'):continue
             dates=sorted(datetime.fromtimestamp(v/1000,timezone.utc).date() for v in t['dates'])
             if dates[-1]<today or dates[0]>today+timedelta(days=400):continue
             state=str(t.get('status','scheduled')).lower()
             if state not in events.STOP|events.LIVE:continue
-            e=dict(id='lichess-'+bid,source='lichess',broadcast_id=bid,source_url=LIST,
+            e=dict(id='lichess-'+bid,source='lichess',broadcast_id=bid,source_url=f'{pro.BASE}/broadcast/{bid}/players',
                    sport='chess',priority=pro.priority(name),name=label(raw,100),
                    start=dates[0].isoformat(),end=dates[-1].isoformat())
             if state in events.STOP|{'rescheduled','finished'}:e['status']=state
@@ -90,21 +90,42 @@ def reconcile(manual,existing,new,issues):
             issues.add('calendar-conflict')
             continue
         row=rows[0]
+        if row.get('source')=='badmintok':
+            match=bm.EVENT.fullmatch(row['source_url'][len(bm.BASE):])
+            require(match and row['id']=='badmintok-'+match[2],'provider identity')
         old=next((x for x in existing if x['id']==k),None)
-        if old and (old['name']!=row['name'] or
+        if old and (old['sport']!=row['sport'] or old['name']!=row['name'] or
                     (old['start'],old['end'])!=(row['start'],row['end']) and
                     events.status(row)!='rescheduled'):
             issues.add('calendar-conflict')
             continue
-        if row.get('source')=='badmintok' and any(
-                x['sport']=='badminton' and x['id']!=k and
-                events.badminton_match(dict(x,location=''),dict(row,location='')) for x in existing):
-            continue
+        if row['sport']=='badminton' and not old:
+            aliases=[x for x in existing if x['sport']=='badminton' and
+                     events.badminton_match(dict(x,location=''),dict(row,location=''))]
+            if len(aliases)>1:
+                issues.add('calendar-conflict')
+                continue
+            if aliases:
+                parent=aliases[0]
+                if not events.badminton_match(parent,row):
+                    issues.add('calendar-conflict')
+                    continue
+                if events.status(row) in events.STOP:
+                    filtered.append(dict(parent,status=events.status(row),source_url=row['source_url']))
+                continue
+            # A renamed provider key or shifted date cannot introduce a second
+            # copy of the same annual tournament without a reviewed binding.
+            if any(x['sport']=='badminton' and x['start'][:4]==row['start'][:4] and
+                   events.badminton_match(dict(x,location=''),dict(row,start=x['start'],end=x['end'],location=''))
+                   for x in existing):
+                issues.add('calendar-conflict')
+                continue
         filtered.append(row)
     return events.merge(manual,existing,filtered)
 
 
-def cycle(root,now,source,force=False,report=lambda *args:None):
+def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',approved=()):
+    require(role in ('cached','all','chess','badminton','calendar'),'role')
     now=now.astimezone(timezone.utc).replace(microsecond=0)
     today=now.date()
     def load(key):return read(root/(key+'.json'))
@@ -117,6 +138,12 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
     dates=events.merge(manual,cal['events'],[])
     previous=valid_tables(old,today)
     require(all(t['id']==pro.OFFICIAL_FINAL['id'] or instant(t['fetched_at'])<=now for t in previous),'future table')
+    # Migrate optional provider metadata from the independent standings writer.
+    # Run the existing full validation first. Never send provider IDs to the reader.
+    for t in previous:
+        if t.get('broadcast_id'):
+            t['standings']=pro.checked(t['standings'])['standings']
+            t.pop('players',None)
     ranks=reported.rankings(load('badminton_rankings'),today)
     recent=load('badminton_recent')
     health=load('sports_health') if (root/'sports_health.json').exists() else {}
@@ -125,9 +152,28 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
     require(issues<={'rankings','calendar-conflict','chess','badminton'},'unknown health issue')
     require(set(checks)<={'rankings','chess','badminton'},'unknown source')
     for row in checks.values():
-        require(set(row)<={'attempt','success','first_page_only','partial_boards'},'health data')
+        require('attempt' in row and set(row)<={'attempt','success','first_page_only','partial_boards'},'health data')
         for k in ('attempt','success'):
             if k in row:require(instant(row[k])<=now,'future check')
+    for key in ('chess','rankings','badminton'):
+        if key not in checks:issues.add(key)
+    # Calendar can still discover broadcasts when a separate chess job is delayed.
+    last=checks.get('chess',{}).get('success')
+    if role=='calendar' and (not last or now-instant(last)>=timedelta(hours=1)):
+        try:
+            listing=source.chess()
+            pro.discover(listing,today)
+            dates=reconcile(manual,dates,chess_dates(listing,today),issues)
+        except FAULT:report('Calendar discovery unavailable, retaining dated entries')
+    # A chess-only update cannot clear a badminton or official calendar dispute.
+    if role in ('calendar','all') and approved:
+        from calendar_sources import refresh
+        for rows in refresh(source,today,approved):
+            if not rows:
+                report('Optional calendar source unavailable, retaining dated entries')
+                continue
+            try:dates=reconcile(manual,dates,rows,issues)
+            except FAULT:issues.add('calendar-conflict')
     def has_board_split(listing):
         return any(isinstance(i,dict) and isinstance(i.get('tour'),dict)
                    and isinstance(i['tour'].get('name'),str) and pro.board_subset(i['tour']['name'])
@@ -150,9 +196,8 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
 
     near=any(x['sport']=='chess' and events.status(x) not in events.STOP and pro.priority(pro.display_name(x['name']))
              and day(x['start'])<=today<=day(x['end'])+timedelta(days=1) for x in dates)
-    if due('chess',0.33 if near else 5.5):
+    if role in ('all','chess') and due('chess',0.33 if near else 5.5):
         listing=None
-        issues.discard('calendar-conflict')
         try:
             listing=source.chess()
             pro.discover(listing,today)
@@ -184,7 +229,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
     # exercise the parser on first deployment, even with a current seed.
     confirm=(today-expected).days>=2 and ('rankings' not in checks or
              instant(checks['rankings']['attempt']).date()<expected+timedelta(days=2))
-    if force or 'rankings' not in checks or confirm or (behind and due('rankings',11)):
+    if role in ('all','badminton') and (force or 'rankings' not in checks or confirm or (behind and due('rankings',11))):
         try:
             new=bm.rank_table(source.table('/rankings'),today)
             report('Parsed five ranking lists for',new['date'])
@@ -202,12 +247,14 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
 
     # Read a season index at most daily in normal operation. Two eligible
     # event pages per cycle, ordered by level and end date. No history rebuild.
-    if due('badminton',11 if 'badminton' in issues else 23):
+    if role in ('all','badminton') and due('badminton',11 if 'badminton' in issues else 23):
         seasons=[]
         good=True
         for year in ([today.year-1,today.year] if today.timetuple().tm_yday<=14 else [today.year]):
             try:
-                seasons.extend(bm.season(source.table('/tournaments/'+str(year)),year))
+                page=bm.season(source.table('/tournaments/'+str(year)),year)
+                require(not {e['id'] for e in page}.intersection(e['id'] for e in seasons),'cross-year tournament key collision')
+                seasons.extend(page)
             except FAULT:good=False
         if seasons:
             try:
@@ -217,6 +264,8 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
             # the same date is held until a newer issue or reviewed migration.
             def needed(e):
                 return any(e['end']>r['date'] or
+                           (e['end']==r['date'] and r['source']=='Badmintok' and
+                            all(x['source_url']!=e['source_url'] for x in recent['matches'])) or
                            (e['source_url']==r['source_url'] and day(e['end'])>=today-timedelta(days=3))
                            for r in recent['matches'])
             candidates=[e for e in seasons if today-timedelta(days=14)<=day(e['end'])<=today
@@ -239,7 +288,8 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
                         latest=max(r['date'] for r in prior+batch if r['discipline']==d)
                         changed.extend(r for r in batch if r['discipline']==d and r['date']==latest and
                                        (latest>max(p['date'] for p in prior) or
-                                        any(p['source_url']==r['source_url'] for p in prior)))
+                                        any(p['source_url']==r['source_url'] for p in prior) or
+                                        all(p['source']=='Badmintok' for p in prior)))
                     if changed:
                         candidate,held=reported.finals(recent,changed,today)
                         if held:good=False
@@ -251,6 +301,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
     dates=[e for e in dates if e.get('source') not in ('lichess','badmintok') or
            day(e['end'])>=today-timedelta(days=31)]
     if not dates:dates=cal['events']
+    dates=[events.edition_source(e) for e in dates]
     if dates!=cal['events']:cal={'version':1,'updated':today.isoformat(),'events':dates}
     combined=build(feed,cal,old,ranks,recent,now,read(HERE/'schedule_2026-12-19.json'))
     health={'schema':1,'checks':checks,'issues':sorted(issues),
@@ -259,7 +310,8 @@ def cycle(root,now,source,force=False,report=lambda *args:None):
             'feed_events':{s:sum(e['sport']==s for e in combined['events']) for s in ('chess','badminton')},
             'held_tables':len(old.get('retained',[])),'news':combined['news']['status']}
     result=dict(zip(OUT,[cal,old,recent,ranks,combined,health]))
-    validate(result,today)
+    from integrity import verify_set
+    verify_set(result,now)
     return result
 
 
@@ -271,7 +323,7 @@ def stage(root,out,data):
             base=root/name
             # Avoid touching unchanged snapshots or reformatting manual files.
             raw=base.read_bytes() if base.exists() and read(base)==data[key] else wire(data[key])+b'\n'
-            if key not in ('calendar','sports_health'):require(len(raw)<=64000,'wire size')
+            require(len(raw)<={'calendar':512000,'sports_health':8193}.get(key,64000),'wire size')
             path=Path(tmp)/name
             path.write_bytes(raw)
             require(read(path)==data[key],'read back')
@@ -281,16 +333,24 @@ def stage(root,out,data):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--out',required=True,type=Path)
+    parser.add_argument('--role',choices=['all','chess','badminton','calendar','cached'],default='all')
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--preview',action='store_true',help='Check all sources even when current')
     args=parser.parse_args()
     class Offline:
         def chess(self,*_):raise OSError()
         def table(self,*_):raise OSError()
-    docs=cycle(ROOT,datetime.now(timezone.utc),Offline() if args.offline else Public(),force=args.preview,report=print)
+    allowed=[k for k in ('fide','bwf') if os.environ.get('FRED_'+k.upper()+'_CALENDAR_APPROVED')=='true']
+    docs=cycle(ROOT,datetime.now(timezone.utc),Offline() if args.offline or args.role=='cached' else Public(),
+               force=args.preview,report=print,role=args.role,approved=() if args.offline else allowed)
     stage(ROOT,args.out,docs)
     print('Validated public files:',', '.join(OUT))
     state=docs['sports_health']
+    if args.preview:
+        for e in docs['fred']['events']:
+            if e['id'] in events.EDITIONS and e.get('source_url')==events.BWF_TOUR+events.EDITIONS[e['id']][4]:
+                print('BWF edition',e['id'],e['source_url'])
+        print('FRS hold verified. No rankings or predictions from FRS.')
     for name in ('chess','badminton','rankings','calendar-conflict'):
         if name in state['issues']:print('::warning::Held or incomplete '+name)
     print('Readback bytes', {k:(args.out/(k+'.json')).stat().st_size for k in OUT})

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: fred-sports-v1
+  group: fred-sports-split
   cancel-in-progress: false
 jobs:
   preview:
@@ -23,15 +23,18 @@ jobs:
           persist-credentials: false
       - name: Validate and prepare all public projections
         shell: bash
+        env:
+          FRED_FIDE_CALENDAR_APPROVED: ${{ vars.FRED_FIDE_CALENDAR_APPROVED }}
+          FRED_BWF_CALENDAR_APPROVED: ${{ vars.FRED_BWF_CALENDAR_APPROVED }}
         run: |
           set -euo pipefail
           python3 -B scripts/fred_public/run.py --preview --out "$RUNNER_TEMP/public" | tee "$RUNNER_TEMP/summary"
           cat "$RUNNER_TEMP/summary" >> "$GITHUB_STEP_SUMMARY"
-  feed:
+  badminton-snapshot:
     if: >-
       github.repository == 'BIue-Rabbit/fred-data' &&
       github.ref == 'refs/heads/main' && github.event_name == 'schedule' &&
-      vars.FRED_SPORTS_PIPELINE == 'managed-v1' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true'
+      vars.FRED_SPORTS_PIPELINE == 'split-v1' && vars.FRED_ENABLE_AUTO_PUBLISH == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -42,13 +45,16 @@ jobs:
           persist-credentials: false
       - name: Validate and prepare all public projections
         shell: bash
+        env:
+          FRED_FIDE_CALENDAR_APPROVED: ${{ vars.FRED_FIDE_CALENDAR_APPROVED }}
+          FRED_BWF_CALENDAR_APPROVED: ${{ vars.FRED_BWF_CALENDAR_APPROVED }}
         run: |
           set -euo pipefail
-          python3 -B scripts/fred_public/run.py --out "$RUNNER_TEMP/public" | tee "$RUNNER_TEMP/summary"
+          python3 -B scripts/fred_public/run.py --role badminton --out "$RUNNER_TEMP/public" | tee "$RUNNER_TEMP/summary"
           cat "$RUNNER_TEMP/summary" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish one coherent snapshot on an approved schedule
         if: >-
-          github.event_name == 'schedule' && vars.FRED_SPORTS_PIPELINE == 'managed-v1' &&
+          github.event_name == 'schedule' && vars.FRED_SPORTS_PIPELINE == 'split-v1' &&
           vars.FRED_ENABLE_AUTO_PUBLISH == 'true' && github.ref == 'refs/heads/main'
         shell: bash
         env:

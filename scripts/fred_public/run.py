@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from http.client import HTTPException
+from urllib.error import HTTPError
 from feed_checks import require, read, day, instant, label, link, wire, size
 from transport import Public
 import badmintok as bm
@@ -126,7 +127,18 @@ def chess_dates(listing,today):
     return rows
 
 
-def reconcile(manual,existing,new,issues,blocked=None):
+def corrected(old,row):
+    """A source may move or rename its own event. Keep our name for it and take the new dates."""
+    if (not old or old.get('source')!=row.get('source') or old['source'] not in ('lichess','badmintok') or
+            events.status(old) in events.STOP|{'finished'} or old.get('provisional') or events.status(row) in events.STOP):return row
+    if abs((day(old['start'])-day(row['start'])).days)>14 or not pro.same_section(old['name'],row['name']):return row
+    row=dict(row,name=old['name'])
+    if (old['start'],old['end'])!=(row['start'],row['end']) or (old.get('location') and row.get('location') and
+            events.norm(old['location'])!=events.norm(row['location'])):row['status']='rescheduled'
+    return row
+
+
+def reconcile(manual,existing,new,issues,blocked=None,report=lambda *args:None):
     # Reject conflicting IDs without discarding independent events. Multiple
     # unequal rows for one ID in one poll cannot establish a correction.
     by_id={}
@@ -141,6 +153,7 @@ def reconcile(manual,existing,new,issues,blocked=None):
             match=bm.EVENT.fullmatch(row['source_url'][len(bm.BASE):])
             require(match and row['id']=='badmintok-'+match[2],'provider identity')
         old=next((x for x in existing if x['id']==k),None)
+        row=corrected(old,row)
         if not old and events.status(row) in events.STOP and row.get('source')=='lichess':
             # A previously verified manual calendar alias may have its own ID.
             bound=[x for x in existing if x['sport']=='chess' and x.get('broadcast_id')==k[8:]]
@@ -177,18 +190,19 @@ def reconcile(manual,existing,new,issues,blocked=None):
         if row['sport']=='badminton' and not old:
             aliases=[x for x in existing if x['sport']=='badminton' and
                      events.badminton_match(dict(x,location=''),dict(row,location=''))]
-            if len(aliases)>1:
-                issues.add('calendar-conflict')
-                continue
             if aliases:
-                if not events.badminton_match(aliases[0],row):issues.add('calendar-conflict')
+                # Same tournament, same dates. Our entry stands, however the place is written.
+                if len(aliases)>1:issues.add('calendar-conflict')
                 continue
             # A renamed provider key or shifted date cannot introduce a second
             # copy of the same annual tournament without a reviewed binding.
-            if any(x['sport']=='badminton' and x['start'][:4]==row['start'][:4] and
-                   events.badminton_match(dict(x,location=''),dict(row,start=x['start'],end=x['end'],location=''))
-                   for x in existing):
-                issues.add('calendar-conflict')
+            apart=[abs((day(x['start'])-day(row['start'])).days) for x in existing
+                   if x['sport']=='badminton' and x['start'][:4]==row['start'][:4] and
+                   events.badminton_match(dict(x,location=''),dict(row,start=x['start'],end=x['end'],location=''))]
+            if apart:
+                # A few days apart is a difference in listing. Our reviewed dates stand.
+                if min(apart)>7 and row['priority']<=2:issues.add('calendar-conflict')
+                else:report('Calendar entry kept over a slightly different listing',k)
                 continue
         filtered.append(row)
     return events.merge(manual,existing,filtered)
@@ -296,7 +310,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
     if role=='calendar' and (not last or now-instant(last)>=timedelta(hours=1)):
         try:
             listing=discovery.collect(source,source.chess(),now,False,report)
-            dates=reconcile(manual,dates,chess_dates(listing,today),issues)
+            dates=reconcile(manual,dates,chess_dates(listing,today),set())
         except FAULT:report('Calendar discovery unavailable, retaining dated entries')
     # A chess-only update cannot clear a badminton or official calendar dispute.
     if role in ('calendar','all') and approved:
@@ -316,7 +330,12 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
         if force or key not in checks:return True
         elapsed=now-instant(checks[key]['attempt'])
         require(elapsed>=timedelta(0),'clock regression')
-        return elapsed>=timedelta(hours=hours)
+        if key in issues:
+            # Try again soon after a failure, then ease off. Scheduled runs are often late or dropped.
+            last=checks[key].get('success')
+            recent_success=last and now-instant(last)<timedelta(hours=30)
+            hours=min(hours,1 if recent_success else 3)
+        return elapsed>=timedelta(hours=hours,minutes=-1)
     def mark(key,ok):
         row=checks.setdefault(key,{})
         if key=='chess' and ok and key not in issues and 'success' in row and now-instant(row['success'])<timedelta(hours=5.5):
@@ -333,7 +352,13 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
         listing=None
         try:
             listing=discovery.collect(source,source.chess(),now,force or not near,report)
-            dates=reconcile(manual,dates,chess_dates(listing,today),issues,listing['blocked'])
+            found=chess_dates(listing,today)
+            unclear=set()
+            dates=reconcile(manual,dates,found,set(),unclear)
+            listing['blocked'].update(unclear)
+            # An event that starts next week, or one nobody follows, is no reason to call chess failed.
+            disputed=any(e.get('broadcast_id') in unclear and e['priority'] and
+                         day(e['start'])<=today<=day(e['end']) for e in found)
             # Do not request one event twice, even if it is in multiple groups.
             def players(bid):
                 # Leave room for robots, rankings, season(s) and two finals.
@@ -358,7 +383,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
             report('Chess player checks / accepted visible tables',n,got)
             missing=any(t['status']=='stale' and day(t['start'])<=today<=day(t['end'])
                         for t in doc['tournaments'])
-            mark('chess',got>=n and not (listing['partial'] or listing['blocked'] or missing))
+            mark('chess',got>=n and not (listing['partial'] or disputed or missing))
             checks['chess']['partial_boards']=split
             checks['chess']['first_page_only']=listing['page_one_only']
         except FAULT:
@@ -370,6 +395,9 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
     # Tuesday is the expected issue weekday. Retry a missed issue through the week.
     expected=today-timedelta(days=(today.weekday()-1)%7)
     behind=day(ranks['date'])<expected
+    # A late or skipped week is normal, for example at Christmas. Keep looking,
+    # but only call it a fault when two issues in a row have not appeared.
+    overdue=lambda:(today-day(ranks['date'])).days>16
     # One midweek confirmation catches corrected weekly issues. Also
     # exercise the parser on first deployment, even with a current seed.
     confirm=(today-expected).days>=2 and ('rankings' not in checks or
@@ -387,18 +415,28 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
                         return [(r['rank'],r['country'],r['points'],r['move']) for r in doc['lists'][d]['rows']]
                     require(facts(new)==facts(ranks),'conflicting weekly issue')
                     if ranks['lists'][d]['sources'][0]==bm.RANK:require(new==ranks,'same-date correction')
-            mark('rankings',day(ranks['date'])>=expected)
+            mark('rankings',not overdue())
         except FAULT:mark('rankings',False)
 
-    if day(ranks['date'])<expected:issues.add('rankings')
+    if overdue():issues.add('rankings')
 
-    # Leave eight hours for delayed schedules before the 24h reader cutoff.
-    # Keep the existing failure backoff and request budget. Two eligible
+    # The reader needs a good season check every 24 hours and scheduled runs can
+    # be eight hours apart, so allow for one failure in between. Two eligible
     # event pages per cycle, ordered by level and end date. No history rebuild.
-    if role in ('all','badminton') and due('badminton',11 if 'badminton' in issues else 16):
+    def awaited(e):
+        # A final can take a day or two to appear. That is waiting, not a fault.
+        return 0<=(today-day(e['end'])).days<=3
+    waiting=any(e['sport']=='badminton' and e['priority']<=2 and awaited(e) and events.status(e) not in events.STOP
+                and any(r['date']<e['start'] for r in recent['matches']) for e in dates)
+    if role in ('all','badminton') and due('badminton',4 if waiting else 10):
         seasons=[]
         good=True
-        for year in ([today.year-1,today.year] if today.timetuple().tm_yday<=14 else [today.year]):
+        # The new year's page appears with its first events. Until a main event of
+        # this year has finished, last year's page shows the source is healthy.
+        begun=any(e['sport']=='badminton' and e['priority']<=2 and e['start'][:4]==str(today.year) and
+                  events.status(e) not in events.STOP and day(e['end'])<today-timedelta(days=3) for e in dates)
+        years=[today.year]+([today.year-1] if today.timetuple().tm_yday<=14 else [])
+        for year in years:
             try:
                 faults=[]
                 protected={e['id'] for e in dates if e['sport']=='badminton' and e['priority']<=2}
@@ -408,11 +446,20 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
                     report('Season entries withheld',len(faults))
                 require(not {e['id'] for e in page}.intersection(e['id'] for e in seasons),'cross-year tournament key collision')
                 seasons.extend(page)
-            except FAULT:good=False
+            except FAULT as err:
+                missing=isinstance(err,HTTPError) and err.code in (404,410) or str(err)=='empty season'
+                if missing and year==today.year and not begun:
+                    report('No season page yet for',year)
+                    if today.year-1 not in years:years.append(today.year-1)
+                else:good=False
         if seasons:
             try:
+                # A dispute lasts only as long as the season page still shows one.
+                disputes=set()
                 dates=reconcile(manual,dates,[x for x in seasons if day(x['end'])>=today or
-                                events.status(x) in events.STOP],issues)
+                                events.status(x) in events.STOP],disputes,report=report)
+                issues.discard('calendar-conflict')
+                issues.update(disputes)
             except FAULT:good=False
             # Recheck recent finals for late corrections. A manual seed on
             # the same date is held until a newer issue or reviewed migration.
@@ -445,12 +492,20 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
             report('Season rows / selected tournaments',len(seasons),len(candidates[:2]))
             batch=[]
             for e in candidates[:2]:
+                shown,bad=set(),set()
+                age=(today-day(e['end'])).days
                 try:
-                    rows=bm.event_results(source.table(e['source_url'][len(bm.BASE):]),e,today)
+                    rows=bm.event_results(source.table(e['source_url'][len(bm.BASE):]),e,today,shown,bad)
                     report('Validated final disciplines',len(rows),'event ending',e['end'])
-                    if len(rows)<5:good=False
                     batch.extend(rows)
+                except ValueError as err:
+                    # One unreadable old page must not mark the source as failed for ever.
+                    if str(err)!='no verified final' and age<=6:good=False
                 except FAULT:good=False
+                else:
+                    if len(rows)<5:report('Finals missing or unusable',5-len(rows),'event ending',e['end'])
+                # Unusable finals count as a fault for three days, late ones from day four to six.
+                if (bad and age<=3) or (len(shown)<5 and 3<age<=6):good=False
             if batch:
                 try:
                     changed=[]
@@ -501,7 +556,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
     cal=integrity.next_calendar(parent,dates,today,releases)
     combined=build(feed,cal,old,ranks,recent,now,read(HERE/'schedule_2026-12-19.json'))
     if combined['news']['items'] and (any(k in checks and k in issues for k in ('rankings','badminton'))
-            or day(ranks['date'])<expected):
+            or overdue()):
         # Never refresh the device's warm headlines from disputed scores.
         combined['news']['status']='stale'
     health={'schema':1,'checks':checks,'issues':sorted(issues),

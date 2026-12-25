@@ -52,6 +52,19 @@ def collect(source,listing,now,extra_page,report):
     stats=Counter()
     blocked=set()
     rows={}
+    serious=[]
+    def note(kind,entry):
+        # About eighty public broadcasts are listed. Only trouble with a followed
+        # event that is on now, or could be, means the chess check has failed.
+        stats[kind]+=1
+        t=entry.get('tour') if isinstance(entry,dict) else None
+        name=t.get('name') if isinstance(t,dict) else None
+        if not isinstance(name,str) or not pro.priority(pro.display_name(name)):return
+        try:
+            start,end=civil_dates(t)
+            if start>now.date() or end<now.date()-timedelta(days=1):return
+        except FAULT:pass
+        serious.append(kind)
     def admit(entry,group):
         bid=None
         try:
@@ -74,7 +87,7 @@ def collect(source,listing,now,extra_page,report):
             rows[bid]=(group,{'tour':t})
         except FAULT:
             if bid:blocked.add(bid)
-            stats['invalid_or_conflicting']+=1
+            note('invalid_or_conflicting',entry)
     for group,entries in zip(('active','upcoming','past'),(active,up,past)):
         for entry in entries:admit(entry,group)
     meta=listing.get('past')
@@ -88,7 +101,9 @@ def collect(source,listing,now,extra_page,report):
             for entry in more:admit(entry,'past')
             stats['past_page_2']=len(more)
             page2=True
-        except FAULT:stats['page_unavailable']+=1
+        except FAULT:
+            stats['page_unavailable']+=1
+            serious.append('page_unavailable')
     require(set(rows)-blocked,'no valid tours')
     # One representative per group, at most five detail requests. Give split
     # groups first choice so an unsplit sibling cannot disappear behind them.
@@ -120,7 +135,7 @@ def collect(source,listing,now,extra_page,report):
                     any(prev.get('info',{}).get(k)!=first['tour'].get('info',{}).get(k)
                         for k in ('format','location','timeZone'))):
                 blocked.add(bid)
-                stats['invalid_or_conflicting']+=1
+                note('invalid_or_conflicting',rows[bid][1])
                 continue
             rows[bid]=(rows[bid][0],first)
             g=doc.get('group')
@@ -141,7 +156,7 @@ def collect(source,listing,now,extra_page,report):
                     continue
                 if not pro.eligible(raw,pro.display_name(raw)):continue
                 if not left:
-                    stats['section_limit']+=1
+                    note('section_limit',rows[bid][1])
                     continue
                 left-=1
                 try:
@@ -154,9 +169,9 @@ def collect(source,listing,now,extra_page,report):
                         stats['verified_sibling']+=1
                 except FAULT:
                     blocked.add(k)
-                    stats['section_unavailable']+=1
+                    note('section_unavailable',rows[bid][1])
         except FAULT:
-            stats['detail_unavailable']+=1
+            note('detail_unavailable',rows[bid][1])
     out={'active':[],'upcoming':[],'past':[]}
     for bid,(group,row) in rows.items():
         if bid in blocked:continue
@@ -175,7 +190,6 @@ def collect(source,listing,now,extra_page,report):
     require(any(out.values()),'no unambiguous broadcasts')
     report('Chess discovery counts',dict(sorted(stats.items())))
     out['blocked']=blocked
-    out['partial']=any(stats[k] for k in ('invalid_or_conflicting','section_unavailable',
-                                         'detail_unavailable','page_unavailable','section_limit'))
+    out['partial']=bool(serious)
     out['page_one_only']=isinstance(meta,dict) and bool(meta.get('nextPage')) and not page2
     return out

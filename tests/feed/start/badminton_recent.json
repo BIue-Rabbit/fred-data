@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "matches": [
+    {
+      "tournament": "World Tour Finals 2026",
+      "date": "2026-12-13",
+      "round": "Final",
+      "discipline": "MS",
+      "p1": "Anders Antonsen",
+      "p2": "Alwi Farhan",
+      "s1": "21  21",
+      "s2": "9  9",
+      "source": "Badminton Europe",
+      "source_url": "https://cms-prod.badmintoneurope.com/en/web/guest/w/antonsen-wins-world-tour-finals-title-and-becomes-world-number-one"
+    },
+    {
+      "tournament": "World Tour Finals 2026",
+      "date": "2026-12-13",
+      "round": "Final",
+      "discipline": "WS",
+      "p1": "Wang Zhiyi",
+      "p2": "Chen Yufei",
+      "s1": "21  21",
+      "s2": "19  7",
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com/world/china/chinas-wang-beats-chen-claim-world-tour-finals-title-2026-12-13/"
+    },
+    {
+      "tournament": "World Tour Finals 2026",
+      "date": "2026-12-13",
+      "round": "Final",
+      "discipline": "MD",
+      "p1": "Kim Won-ho / Seo Seung-jae",
+      "p2": "Chen Boyang / Liu Yi",
+      "s1": "21  21",
+      "s2": "17  8",
+      "source": "Badminton World Tour",
+      "source_url": "https://badmintonworldtour.com/bwf-world-tour-finals-2026-final-results/"
+    },
+    {
+      "tournament": "World Tour Finals 2026",
+      "date": "2026-12-13",
+      "round": "Final",
+      "discipline": "WD",
+      "p1": "Liu Shengshu / Tan Ning",
+      "p2": "Yuki Fukushima / Mayu Matsumoto",
+      "s1": "10  21  21",
+      "s2": "21  9  14",
+      "source": "Badminton World Tour",
+      "source_url": "https://badmintonworldtour.com/bwf-world-tour-finals-2026-final-results/"
+    },
+    {
+      "tournament": "World Tour Finals 2026",
+      "date": "2026-12-13",
+      "round": "Final",
+      "discipline": "XD",
+      "p1": "Feng Yanzhe / Huang Dongping",
+      "p2": "Thom Gicquel / Delphine Delrue",
+      "s1": "21  21",
+      "s2": "16  9",
+      "source": "Badminton World Tour",
+      "source_url": "https://badmintonworldtour.com/bwf-world-tour-finals-2026-final-results/"
+    }
+  ]
+}

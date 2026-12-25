@@ -97,6 +97,15 @@ def display_name(name):
     return ('FIDE World '+kind+section+(' '+years[0] if years else '')+
             (' Stage '+stage[1] if stage else ''))
 
+def same_section(a,b):
+    """One broadcast under two titles. A changed section, format, stage or year is a different event."""
+    def marks(name):
+        t=words(name).replace('womens','women').replace('women s','women')
+        return ({w for w in t.split() if w in ('open','women','rapid','blitz','classical','bullet','freestyle')},
+                re.findall(r'\b(?:stage|group|part|boards?|section) \w+',t),re.findall(r'\b20\d\d\b',t))
+    x,y=words(a).split(),words(b).split()
+    return marks(a)==marks(b) and any(len(w)>=4 and not w.isdigit() for w in set(x)&set(y))
+
 def is_official_final(e):
     return (words(e.get('source_name',e['name'])) in FINAL_ALIASES
             and e['start'][:4]=='2026' and e['end'][:4]=='2026'
@@ -258,8 +267,10 @@ def update(events,old,listing,now,fetch_players,pause=lambda _:None,report=lambd
         try:
             label(e['name'],90)
             if prev:
-                require(words(prev['name'])==words(e['name']) and
-                        (prev['start'],prev['end'])==(e['start'],e['end']),'identity conflict')
+                # The source may retitle its event or add a round day. Same ID and section, nearly the same dates.
+                require(same_section(prev['name'],e['name']) and prev['start']==e['start'] and
+                        abs((day(prev['end'])-day(e['end'])).days)<=7,'identity conflict')
+                e=dict(e,name=prev['name'])
                 require(instant(prev['fetched_at'])<=now,'older fetch')
             raw=fetch_players(bid)
             require(all(isinstance(x,dict) and type(x.get('played')) is int and x['played']>0 for x in raw),

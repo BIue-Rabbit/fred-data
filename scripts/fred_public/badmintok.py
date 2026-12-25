@@ -162,7 +162,8 @@ def team(node,d):
     return players
 
 
-def event_results(html,event,today):
+def event_results(html,event,today,shown=None,bad=None):
+    """shown receives every final on the page, bad those that are there but unusable."""
     main=Page(html).main
     require(display(main.one('h1').text(),100)==event['name'],'event mismatch')
     rows=[]
@@ -172,17 +173,24 @@ def event_results(html,event,today):
         meta=next(item.find('div','meta'),None)
         if not meta:continue
         fields=[s.text() for s in meta.find('span')]
-        if len(fields)<4 or fields[2] not in {d+' Final' for d in DISC}:continue
+        if len(fields)<4 or not fields[2].endswith(' Final'):continue
+        if fields[2] not in {d+' Final' for d in DISC}:
+            if len(fields[2])==8:rejected.add(fields[2][:2])
+            continue
         d=fields[2][:2]
         if d in seen:
             rejected.add(d)
             continue
         seen.add(d)
+        # A retirement or walkover has no full score to publish. The page is not at fault.
+        if {'retired','walkover'} & item.classes:continue
         try:
             rows.append(scored_final(item,fields,d,event,today))
         except (ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError):
             rejected.add(d)
     rows=[row for row in rows if row['discipline'] not in rejected]
+    if shown is not None:shown.update(seen|rejected)
+    if bad is not None:bad.update(rejected)
     require(rows,'no verified final')
     return rows
 
@@ -190,7 +198,7 @@ def scored_final(item,fields,d,event,today):
     stamp=civil(fields[3])
     require(day(event['start'])<=stamp<=min(today,day(event['end'])),'match date')
     sides=list(item.find('span','team'))
-    require(len(sides)==2 and not ({'withdrawn','cancelled','revoked','retired','walkover'} & item.classes)
+    require(len(sides)==2 and not ({'withdrawn','cancelled','revoked'} & item.classes)
             and item.attrs.get('data-status','finished')=='finished','disputed result')
     require(all(not {'lost','won'}<=v.classes for v in sides),'conflicting result')
     players=[team(v,d) for v in sides]
@@ -208,6 +216,9 @@ def scored_final(item,fields,d,event,today):
     for i in range(2):
         r['p'+str(i+1)]=' / '.join(name for _,name in players[i])
         r['s'+str(i+1)]=' '.join(str(g[i]) for g in values)
-    # Accept only a completed match fitting a supported scoring system.
-    try: return final(r,today)
-    except ValueError:return final(dict(r,scoring=15),today)
+    # Accept only a completed match fitting a supported scoring system. The change
+    # to 15 points on 4 January 2027 decides a score that fits both, such as 21-19 21-19.
+    new=dict(r,scoring=15)
+    first,second=(new,r) if r['date']>='2027-01-04' else (r,new)
+    try: return final(first,today)
+    except ValueError:return final(second,today)

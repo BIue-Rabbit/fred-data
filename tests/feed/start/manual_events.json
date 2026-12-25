@@ -1,0 +1,895 @@
+{
+  "version": 1,
+  "updated": "2026-12-17",
+  "events": [
+    {
+      "id": "world-rapid-blitz-2026",
+      "sport": "chess",
+      "name": "World Rapid & Blitz",
+      "start": "2026-12-26",
+      "end": "2026-12-30",
+      "location": "Istanbul",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "tata-steel-masters-2027",
+      "sport": "chess",
+      "name": "Tata Steel Masters",
+      "start": "2027-01-16",
+      "end": "2027-01-31",
+      "location": "Wijk aan Zee",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://tatasteelchess.com/en/news-media/chess-stars-wesley-so-arjun-erigaisi-and-parham-maghsoodloo-join-tata-steel-chess"
+    },
+    {
+      "id": "move-cup-2027",
+      "sport": "chess",
+      "name": "MOVE Cup",
+      "start": "2027-01-18",
+      "end": "2027-01-20",
+      "location": "Barcelona",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "malaysia-open-2027",
+      "sport": "badminton",
+      "name": "Malaysia Open",
+      "start": "2027-01-21",
+      "end": "2027-01-31",
+      "location": "Kuala Lumpur",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "india-open-2027",
+      "sport": "badminton",
+      "name": "India Open",
+      "start": "2027-02-02",
+      "end": "2027-02-07",
+      "location": "Delhi",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "speed-chess-championship-finals-2027",
+      "sport": "chess",
+      "name": "Speed Chess Championship Finals",
+      "start": "2027-02-05",
+      "end": "2027-02-07",
+      "location": "London",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "indonesia-masters-2027",
+      "sport": "badminton",
+      "name": "Indonesia Masters",
+      "start": "2027-02-09",
+      "end": "2027-02-14",
+      "location": "Jakarta",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "german-open-2027",
+      "sport": "badminton",
+      "name": "German Open",
+      "start": "2027-02-23",
+      "end": "2027-02-28",
+      "location": "Mulheim",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "all-england-2027",
+      "sport": "badminton",
+      "name": "All England Open",
+      "start": "2027-03-04",
+      "end": "2027-03-14",
+      "location": "Birmingham",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "reykjavik-open-2027",
+      "sport": "chess",
+      "name": "Reykjavik Open",
+      "start": "2027-03-17",
+      "end": "2027-03-23",
+      "location": "Reykjavik",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "super-chess-classic-romania-2027",
+      "sport": "chess",
+      "name": "Super Chess Classic Romania",
+      "start": "2027-04-16",
+      "end": "2027-04-28",
+      "location": "Bucharest",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "super-rapid-blitz-poland-2027",
+      "sport": "chess",
+      "name": "Super Rapid & Blitz Poland",
+      "start": "2027-05-03",
+      "end": "2027-05-10",
+      "location": "Warsaw",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://grandchesstour.org/tours/2027/tournaments/2027-super-rapid-blitz-poland/"
+    },
+    {
+      "id": "fide-grand-swiss-2027",
+      "sport": "chess",
+      "name": "FIDE Grand Swiss",
+      "start": "2027-05-10",
+      "end": "2027-05-25",
+      "location": "Isle of Man",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://www.fide.com/from-abuja-to-the-isle-of-man-fide-is-widening-chesss-world-map/"
+    },
+    {
+      "id": "korea-open-2027",
+      "sport": "badminton",
+      "name": "Korea Open",
+      "start": "2027-05-11",
+      "end": "2027-05-16",
+      "location": "TBC",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "hong-kong-open-2027",
+      "sport": "badminton",
+      "name": "Hong Kong Open",
+      "start": "2027-05-18",
+      "end": "2027-05-23",
+      "location": "Hong Kong",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "indonesia-open-2027",
+      "sport": "badminton",
+      "name": "Indonesia Open",
+      "start": "2027-05-27",
+      "end": "2027-06-06",
+      "location": "Jakarta",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "singapore-open-2027",
+      "sport": "badminton",
+      "name": "Singapore Open",
+      "start": "2027-06-08",
+      "end": "2027-06-13",
+      "location": "Singapore",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "super-rapid-blitz-croatia-2027",
+      "sport": "chess",
+      "name": "Super Rapid & Blitz Croatia",
+      "start": "2027-06-28",
+      "end": "2027-07-05",
+      "location": "Zagreb",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://www.democraticchess.com/chess-stories/chess-calendar-2027"
+    },
+    {
+      "id": "world-championships-bwf-2027",
+      "sport": "badminton",
+      "name": "World Championships",
+      "start": "2027-07-14",
+      "end": "2027-07-25",
+      "location": "Mississauga",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://badmintonworldtour.com/bwf-world-tour-calendar-2027-2028-revealed/",
+      "level": "World Championships",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "thailand-open-2027",
+      "sport": "badminton",
+      "name": "Thailand Open",
+      "start": "2027-08-10",
+      "end": "2027-08-15",
+      "location": "Bangkok",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "malaysia-masters-2027",
+      "sport": "badminton",
+      "name": "Malaysia Masters",
+      "start": "2027-08-17",
+      "end": "2027-08-22",
+      "location": "Kuala Lumpur",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "japan-open-2027",
+      "sport": "badminton",
+      "name": "Japan Open",
+      "start": "2027-08-24",
+      "end": "2027-08-29",
+      "location": "Tokyo",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "china-open-2027",
+      "sport": "badminton",
+      "name": "China Open",
+      "start": "2027-09-02",
+      "end": "2027-09-12",
+      "location": "Chengdu",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "grand-chess-tour-finals-2027",
+      "sport": "chess",
+      "name": "Grand Chess Tour Finals",
+      "start": "2027-09-26",
+      "end": "2027-10-04",
+      "location": "TBC",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://grandchesstour.org/news/grandmaster-praggnanandhaa-rameshbabu-crowned-winner-of-2026-gct-finals-and-overall-gct-champion/"
+    },
+    {
+      "id": "arctic-open-2027",
+      "sport": "badminton",
+      "name": "Arctic Open",
+      "start": "2027-09-28",
+      "end": "2027-10-03",
+      "location": "Vantaa",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "french-open-2027",
+      "sport": "badminton",
+      "name": "French Open",
+      "start": "2027-10-05",
+      "end": "2027-10-10",
+      "location": "Paris",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "denmark-open-2027",
+      "sport": "badminton",
+      "name": "Denmark Open",
+      "start": "2027-10-14",
+      "end": "2027-10-24",
+      "location": "Odense",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "china-masters-2027",
+      "sport": "badminton",
+      "name": "China Masters",
+      "start": "2027-11-02",
+      "end": "2027-11-07",
+      "location": "Shenzhen",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "kumamoto-masters-2027",
+      "sport": "badminton",
+      "name": "Kumamoto Masters",
+      "start": "2027-11-09",
+      "end": "2027-11-14",
+      "location": "Kumamoto",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "australian-open-2027",
+      "sport": "badminton",
+      "name": "Australian Open",
+      "start": "2027-11-16",
+      "end": "2027-11-21",
+      "location": "Sydney",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "world-tour-finals-2027",
+      "sport": "badminton",
+      "name": "World Tour Finals",
+      "start": "2027-12-01",
+      "end": "2027-12-05",
+      "location": "TBC",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Finals",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "indonesia-masters-2028",
+      "sport": "badminton",
+      "name": "Indonesia Masters",
+      "start": "2028-01-18",
+      "end": "2028-01-23",
+      "location": "Jakarta",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "india-open-2028",
+      "sport": "badminton",
+      "name": "India Open",
+      "start": "2028-01-25",
+      "end": "2028-01-30",
+      "location": "Delhi",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "malaysia-open-2028",
+      "sport": "badminton",
+      "name": "Malaysia Open",
+      "start": "2028-02-03",
+      "end": "2028-02-13",
+      "location": "Kuala Lumpur",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "german-open-2028",
+      "sport": "badminton",
+      "name": "German Open",
+      "start": "2028-02-22",
+      "end": "2028-02-27",
+      "location": "Mulheim",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "all-england-2028",
+      "sport": "badminton",
+      "name": "All England Open",
+      "start": "2028-03-02",
+      "end": "2028-03-12",
+      "location": "Birmingham",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "korea-open-2028",
+      "sport": "badminton",
+      "name": "Korea Open",
+      "start": "2028-05-09",
+      "end": "2028-05-14",
+      "location": "TBC",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "hong-kong-open-2028",
+      "sport": "badminton",
+      "name": "Hong Kong Open",
+      "start": "2028-05-16",
+      "end": "2028-05-21",
+      "location": "Hong Kong",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "indonesia-open-2028",
+      "sport": "badminton",
+      "name": "Indonesia Open",
+      "start": "2028-05-25",
+      "end": "2028-06-04",
+      "location": "Jakarta",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "malaysia-masters-2028",
+      "sport": "badminton",
+      "name": "Malaysia Masters",
+      "start": "2028-06-06",
+      "end": "2028-06-11",
+      "location": "Kuala Lumpur",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "thailand-open-2028",
+      "sport": "badminton",
+      "name": "Thailand Open",
+      "start": "2028-08-08",
+      "end": "2028-08-13",
+      "location": "Bangkok",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "singapore-open-2028",
+      "sport": "badminton",
+      "name": "Singapore Open",
+      "start": "2028-08-15",
+      "end": "2028-08-20",
+      "location": "Singapore",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "japan-open-2028",
+      "sport": "badminton",
+      "name": "Japan Open",
+      "start": "2028-08-22",
+      "end": "2028-08-27",
+      "location": "Tokyo",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "china-open-2028",
+      "sport": "badminton",
+      "name": "China Open",
+      "start": "2028-08-31",
+      "end": "2028-09-10",
+      "location": "Chengdu",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "arctic-open-2028",
+      "sport": "badminton",
+      "name": "Arctic Open",
+      "start": "2028-09-26",
+      "end": "2028-10-01",
+      "location": "Vantaa",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "french-open-2028",
+      "sport": "badminton",
+      "name": "French Open",
+      "start": "2028-10-03",
+      "end": "2028-10-08",
+      "location": "Paris",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "denmark-open-2028",
+      "sport": "badminton",
+      "name": "Denmark Open",
+      "start": "2028-10-12",
+      "end": "2028-10-22",
+      "location": "Odense",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 1000",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "australian-open-2028",
+      "sport": "badminton",
+      "name": "Australian Open",
+      "start": "2028-10-31",
+      "end": "2028-11-05",
+      "location": "Sydney",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "china-masters-2028",
+      "sport": "badminton",
+      "name": "China Masters",
+      "start": "2028-11-07",
+      "end": "2028-11-12",
+      "location": "Shenzhen",
+      "priority": 2,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 750",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "japan-masters-2028",
+      "sport": "badminton",
+      "name": "Japan Masters",
+      "start": "2028-11-14",
+      "end": "2028-11-19",
+      "location": "Kumamoto",
+      "priority": 3,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Super 500",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    },
+    {
+      "id": "world-tour-finals-2028",
+      "sport": "badminton",
+      "name": "World Tour Finals",
+      "start": "2028-11-29",
+      "end": "2028-12-03",
+      "location": "TBC",
+      "priority": 1,
+      "source": "manual",
+      "source_url": "https://res.cloudinary.com/badminton/images/v1782784055/wordpress_assets_test/BWF-World-Tour-Calendar-2027-2028/BWF-World-Tour-Calendar-2027-2028.pdf",
+      "level": "Finals",
+      "disciplines": [
+        "MS",
+        "WS",
+        "MD",
+        "WD",
+        "XD"
+      ]
+    }
+  ]
+}

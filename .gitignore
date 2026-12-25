@@ -1,0 +1,13 @@
+# Made while running, never needed in the repository
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# Private things that must never be published
+.env*
+*.key
+*.pem
+*.nosync/
+private/
+*.pgn
+*.pgn.zst

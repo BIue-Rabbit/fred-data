@@ -23,7 +23,7 @@ from pathlib import Path
 
 from frs import DISCIPLINES
 from frs_runtime import Runtime
-from scoring_frs import legal_game
+from scoring_frs import rules_for
 
 SCHEMA = 1
 ROOT = Path(__file__).resolve().parents[2]
@@ -333,10 +333,12 @@ def normalized_batch(batch, allowed, today):
             if not isinstance(game, list) or len(game) != 2:
                 raise ValueError("Invalid game score")
             x, y = (integer(g, 0, 30) for g in game)
-            if max(wins) == 2 or not legal_game(x, y):
+            if max(wins) == 2 or x == y:
                 raise ValueError("Invalid or truncated standard game")
             wins[int(y > x)] += 1
             scores.append((x, y))
+        if rules_for(scores, when) is None:
+            raise ValueError("Invalid or truncated standard game")
         if wins[winner-1] != 2:
             raise ValueError("Score and recorded winner disagree")
         if a > b:

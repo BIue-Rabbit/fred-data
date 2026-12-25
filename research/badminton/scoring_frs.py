@@ -47,6 +47,12 @@ def legal_game(a,b,rules=RULES_21):
                           hi==cap and lo in (cap-2,cap-1))
 
 
+def rules_for(games,when):
+    """The system one whole match was played under. 15 points counts from 4 January 2027."""
+    allowed=(RULES_15,RULES_21) if when.isoformat()>='2027-01-04' else (RULES_21,)
+    return next((r for r in allowed if all(legal_game(a,b,r) for a,b in games)),None)
+
+
 def parse_score(score,winner,rules=RULES_21):
     """Raw winner index is 1 or 2. Return exact rally totals, or None."""
     if winner not in (1,2) or not re.fullmatch(r'\s*\d+-\d+(?:\s+\d+-\d+){1,2}\s*',score or ''):

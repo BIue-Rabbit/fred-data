@@ -99,6 +99,16 @@ class IncrementalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             update(s, batch(D2), TODAY)
 
+    def test_fifteen_point_matches_count_from_january_2027(self):
+        new = {**fixture(), "games": [[15, 12], [13, 15], [21, 20]]}
+        old = fixture()
+        mixed = {**fixture(), "games": [[15, 12], [21, 10]]}
+        run = lambda m, d: normalized_batch(batch(d, [m]), {"MS"}, date(2027, 2, 1))
+        run(new, "2027-01-04"); run(old, "2027-01-04"); run(old, "2027-01-03")
+        for match, when in ((new, "2027-01-03"), (mixed, "2027-01-05")):
+            with self.assertRaises(ValueError):
+                run(match, when)
+
     def test_invalid_rows_and_attestations(self):
         variants = [
             {"winner": True}, {"winner": 2}, {"games": [[21, 17], [5, 3]]},

@@ -8,12 +8,12 @@ import json
 import os
 import re
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 from frs import DISCIPLINES
-from scoring_frs import legal_game
+from scoring_frs import rules_for
 
 URL = "https://api.badmintonapi.com/v1/results/yesterday"
 CAP = 4_000_000
@@ -45,7 +45,7 @@ def players(s, n):
     return ids if len(ids) == len(set(ids)) else None
 
 
-def score_ok(row):
+def score_ok(row, when):
     games, winner = row.get("games"), row.get("winner")
     if type(winner) is not int or winner not in (1, 2):
         return False
@@ -56,9 +56,11 @@ def score_ok(row):
         if not isinstance(g, list) or len(g) != 2 or any(type(v) is not int for v in g):
             return False
         a, b = g
-        if max(wins) == 2 or not legal_game(a, b):
+        if max(wins) == 2 or a == b:
             return False
         wins[int(b > a)] += 1
+    if rules_for(games, when) is None:
+        return False
     sets = row.get("sets")
     if sets is not None and (not isinstance(sets, list) or len(sets) != 2
                             or any(type(x) is not int for x in sets) or sets != wins):
@@ -135,7 +137,7 @@ def audit(payload, requested):
         if not isinstance(tournament, dict) or not has_id(tournament.get("id"), "tr"):
             counts["missing_tournament_id"] += 1
             continue
-        if not score_ok(row):
+        if not score_ok(row, date.fromisoformat(requested)):
             counts["unverified_score_or_winner"] += 1
             continue
         counts["standard_score_candidate"] += 1

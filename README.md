@@ -27,9 +27,8 @@ The public producer lives in [scripts/fred_public](scripts/fred_public). Chess, 
 | [research/badminton](research/badminton) | FRS research and evaluation code |
 | [tests/badminton](tests/badminton) | Offline model tests. Run from the repository root with `PYTHONPATH=research/badminton python3 -m unittest discover -s tests/badminton` |
 | [tests/sources](tests/sources) | Explicit network diagnostics. Keep these separate from offline test discovery |
-| [archive](archive) | Retired backend helpers |
 
-The [workflow definitions](.github/workflows) remain in GitHub's required directory. The old combined builder and standalone metadata check in [archive/scripts](archive/scripts) are kept for reference. They have no active workflow callers. For a historical replay use the [pre-move revision](https://github.com/BIue-Rabbit/fred-data/tree/5567e5a49b6aa11bab7c4d3a552453b88ed70923) with its original paths.
+The [workflow definitions](.github/workflows) remain in GitHub's required directory.
 
 ## Research and privacy
 

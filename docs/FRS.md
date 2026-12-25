@@ -236,7 +236,7 @@ Forecasts at 84.4% mean confidence were correct about 89.8% of the time in the 8
 
 ## 7. Reproducing the results
 
-Use the GitHub Actions workflow **Validate Fred Rating System** or, from the repository root with Python 3.12 and the exact research CSV snapshot:
+Use the GitHub Actions workflow that runs the badminton research checks (research_badminton.yml) or, from the repository root with Python 3.12 and the exact research CSV snapshot:
 
 ```sh
 PYTHONPATH=research/badminton python -m unittest discover -s tests/badminton -p test_hybrid.py -v

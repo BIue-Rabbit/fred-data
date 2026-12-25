@@ -1,0 +1,32 @@
+name: Try the news and data sources (by hand)
+# Read-only look at sources the live feed does not use at present. Totals only, nothing is saved.
+on:
+  workflow_dispatch:
+    inputs:
+      look_at:
+        description: What to try
+        type: choice
+        options: [news, news-sites, calendar-sites, new-sources, badminton-api]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Try it
+        env:
+          WHAT: ${{ inputs.look_at }}
+          # The key is only handed over when the badminton API is chosen.
+          BADMINTON_API_KEY: ${{ inputs.look_at == 'badminton-api' && secrets.BADMINTON_API_KEY || '' }}
+        run: |
+          case "$WHAT" in
+            news) python3 scripts/update_news.py --self-test && python3 scripts/update_news.py --output "$RUNNER_TEMP/news.json" ;;
+            news-sites) python3 scripts/test_news_sources.py --self-test && python3 scripts/test_news_sources.py ;;
+            calendar-sites) python3 tests/sources/test_sources.py ;;
+            new-sources) python3 research/badminton/research_batch.py --self-test --sources ;;
+            badminton-api) python3 research/badminton/frs_api_audit.py ;;
+          esac

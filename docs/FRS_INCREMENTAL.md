@@ -4,9 +4,9 @@
 
 ## Deploy the code, not any private data
 
-The public research scripts now live in `research/badminton/`, their offline tests in `tests/badminton/` and their manual workflow in `.github/workflows/test_frs_incremental.yml`. Run the commands below from the repository root. Keep private state outside the checkout. The hashes above describe the original research snapshot.
+The public research scripts now live in `research/badminton/`, their offline tests in `tests/badminton/` and they run with the other offline tests in `.github/workflows/checks.yml`. Run the commands below from the repository root. Keep private state outside the checkout. The hashes above describe the original research snapshot.
 
-For a manual check, run **Actions → Fred Incremental FRS → Run workflow** on the branch that contains the files. Select **probe_api** for one free yesterday-results request using the existing BADMINTON_API_KEY secret. Paste only the aggregate diagnostic and test output into the private development conversation. Do not copy the key. If the key is missing or the API unavailable, the diagnostics fail without updating anything. A zero-match day is useful diagnostic evidence, but not proof that the nonempty response format works. Repeat on a tournament day if necessary, not in a tight loop.
+For a manual check, run **Actions → Try the news and data sources (by hand) → Run workflow** and choose **badminton-api** for one free yesterday-results request using the existing BADMINTON_API_KEY secret. Paste only the aggregate diagnostic and test output into the private development conversation. Do not copy the key. If the key is missing or the API unavailable, the diagnostics fail without updating anything. A zero-match day is useful diagnostic evidence, but not proof that the nonempty response format works. Repeat on a tournament day if necessary, not in a tight loop.
 
 ## Why model state, not a match database
 
@@ -33,7 +33,7 @@ Optional isolated cold-shadow smoke test, not a rating seeded with history:
     python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" init-shadow --as-of 2024-01-01
     python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/shadow.json" status
 
-Initialising from the pinned CC BY 4.0 singles dataset is a separate one-time replay. It uses the previously verified dataset download and adapter, retains only model state, scope and aggregate provenance, and stops on inadequate schema/coverage. It needs the pinned research dependencies in test_frs_licensed.yml. The API terms and underlying historical-source rights must continue to be respected. Do not run while the local chess job is using compute unless explicitly wanted; this is NOT needed for the next diagnostic. The real bootstrap has not been run as part of this patch.
+Initialising from the pinned CC BY 4.0 singles dataset is a separate one-time replay. It uses the previously verified dataset download and adapter, retains only model state, scope and aggregate provenance, and stops on inadequate schema/coverage. It needs the pinned packages in research/requirements.txt. The API terms and underlying historical-source rights must continue to be respected. Do not run while the local chess job is using compute unless explicitly wanted; this is NOT needed for the next diagnostic. The real bootstrap has not been run as part of this patch.
 
     python3 research/badminton/frs_incremental.py --state "$HOME/fred-frs-private/seed.json" bootstrap-licensed
 

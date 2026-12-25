@@ -1,0 +1,51 @@
+name: Chess research (by hand)
+# Past experiments on public games. Nothing here feeds the website or the device.
+on:
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: Which one to run
+        type: choice
+        options: [coach-demo, analyst-pack, game-review, learning, learning-dynamic, motifs, openings, performance, endgames, engine, human-games, mistakes, mistake-yield, puzzles]
+permissions:
+  contents: read
+concurrency:
+  group: fred-research-chess
+  cancel-in-progress: false
+env:
+  WHAT: ${{ inputs.experiment }}
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r research/requirements.txt
+      - name: Install the chess engine
+        if: contains(fromJSON('["coach-demo","analyst-pack","game-review","endgames","engine","human-games","mistakes","mistake-yield","puzzles"]'), inputs.experiment)
+        run: sudo apt-get update && sudo apt-get install -y stockfish && dpkg-query -W stockfish
+      - name: Fetch public games from early 2013
+        if: contains(fromJSON('["openings","performance","endgames","human-games","mistakes","mistake-yield"]'), inputs.experiment)
+        run: |
+          for month in 2013-01 2013-02; do
+            curl --fail --location --retry 2 --max-time 180 "https://database.lichess.org/standard/lichess_db_standard_rated_$month.pgn.zst" -o "$RUNNER_TEMP/$month.pgn.zst"
+          done
+          sha256sum "$RUNNER_TEMP"/*.pgn.zst
+      - name: Fetch public puzzles
+        if: contains(fromJSON('["motifs","puzzles"]'), inputs.experiment)
+        run: |
+          curl --fail --location --retry 2 --max-time 300 --max-filesize 1200000000 https://database.lichess.org/lichess_db_puzzle.csv.zst -o "$RUNNER_TEMP/puzzles.csv.zst"
+          sha256sum "$RUNNER_TEMP/puzzles.csv.zst"
+      - name: Run it
+        run: bash research/run.sh chess "$WHAT" "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chess-${{ inputs.experiment }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: ignore
+          retention-days: 7

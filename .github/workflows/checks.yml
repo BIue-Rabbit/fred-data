@@ -1,0 +1,54 @@
+name: Check the code
+# Offline tests only. They run when code changes and once a week, never when new sports data is saved.
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'tests/**', 'research/**', '.github/workflows/**']
+  pull_request:
+  schedule:
+    - cron: '52 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fred-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  feed:
+    # 3.12 is what the scheduled feed jobs use on this runner. 3.14 shows early if an update would break them.
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.14']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B -W error::DeprecationWarning -m unittest discover -s tests/feed
+      - run: PYTHONPATH=research/badminton python -B -m unittest discover -s tests/badminton
+      - run: bash -n scripts/fred_public/publish.sh
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r research/requirements.txt
+      - name: Run every built-in self-test
+        run: |
+          for name in endgames learning_model learning_dynamic mistake_puzzles motifs openings performance; do
+            python -B "research/chess/chess_$name.py" --self-test
+          done
+          python -B research/chess/research_mistake_yield.py --self-test
+          for name in advanced_frs context_frs frs_runtime frs_licensed partnership_frs refine_rally validate_frs tournament_frs research_batch; do
+            python -B "research/badminton/$name.py" --self-test
+          done

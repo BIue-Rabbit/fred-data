@@ -1,0 +1,22 @@
+name: Is Fred's feed healthy?
+# Turns red when a source has been stuck for two days. GitHub then emails whoever last changed this schedule,
+# if their Actions notifications are on. It cannot change anything.
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fred-watch
+  cancel-in-progress: true
+jobs:
+  health:
+    if: github.repository == 'BIue-Rabbit/fred-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/check_health.py

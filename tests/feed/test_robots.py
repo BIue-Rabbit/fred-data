@@ -1,4 +1,5 @@
 """How the badminton site's robots.txt is read and obeyed."""
+import gzip
 import unittest
 from unittest.mock import patch
 from ssl import SSLCertVerificationError
@@ -82,14 +83,15 @@ class Fetching(unittest.TestCase):
         return c
 
     def test_allowed_answers(self):
-        for robots in (OLD_ROBOTS,NEW_ROBOTS,404,410,'','just words\nand more',b'\xff\xfe\x00junk\nUser-agent: *\nAllow: /'):
+        for robots in (OLD_ROBOTS,NEW_ROBOTS,404,410,'','just words\nand more',b'\xff\xfejunk\nUser-agent: *\nAllow: /'):
             c=self.visit(robots)
             self.assertEqual((c.result,c.seen),('fine',['/robots.txt','/rankings']),robots)
 
     def test_stopping_answers(self):
         ban=NEW_ROBOTS+'\nUser-agent: FredSports\nDisallow: /\n'
         for robots in (ban,'User-agent: *\nDisallow: /',401,403,429,500,503,TimeoutError(),URLError(ConnectionResetError()),
-                       URLError(SSLCertVerificationError()),ValueError('redirect blocked'),'<!doctype html><title>Oops</title>'):
+                       URLError(SSLCertVerificationError()),ValueError('redirect blocked'),'<!doctype html><title>Oops</title>',
+                       ban.encode('utf-16'),gzip.compress(ban.encode())):
             c=self.visit(robots)
             self.assertIsInstance(c.result,Exception,robots)
             self.assertNotIn('/rankings',c.seen)

@@ -458,7 +458,7 @@ def cycle(root,now,source,force=False,report=lambda *args:None,*,role='all',appr
                 disputes=set()
                 dates=reconcile(manual,dates,[x for x in seasons if day(x['end'])>=today or
                                 events.status(x) in events.STOP],disputes,report=report)
-                issues.discard('calendar-conflict')
+                if good:issues.discard('calendar-conflict')
                 issues.update(disputes)
             except FAULT:good=False
             # Recheck recent finals for late corrections. A manual seed on

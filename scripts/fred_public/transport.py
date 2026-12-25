@@ -58,6 +58,8 @@ class Public:
                 if rules:
                     # Odd bytes and extra length must not stop the rules being read.
                     require(size is None or len(b)>=min(int(size),limit+1),'short read')
+                    # Unreadable rules are no answer, not permission.
+                    require(b'\0' not in b and b[:2]!=b'\x1f\x8b','robots.txt is not text')
                     return b.decode('utf-8-sig','replace')
                 require(0<len(b)<=limit and b'\0' not in b,'body')
                 require(size is None or len(b)==int(size),'short read')

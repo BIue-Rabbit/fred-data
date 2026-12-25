@@ -2,7 +2,7 @@
 from http.client import HTTPException
 from urllib.parse import urlsplit
 from feed_checks import require
-from robots import Rules
+from robots import Rules, LIMIT
 from transport import TOKEN
 import update_calendar as legacy
 
@@ -18,7 +18,7 @@ def refresh(source,today,allow):
         try:
             if host not in robots:
                 robots[host]=None
-                raw=source.get('https://'+host+'/robots.txt',64000)
+                raw=source.get('https://'+host+'/robots.txt',LIMIT)
                 require(not raw.lstrip().startswith('<'),'robots.txt is a web page')
                 robots[host]=Rules(raw,TOKEN)
                 if hasattr(source,'gap'):source.gap[host]=robots[host].delay

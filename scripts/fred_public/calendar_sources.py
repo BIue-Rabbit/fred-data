@@ -1,9 +1,9 @@
 """Independent daily calendar job. Optional previous federation pages require reviewed permission."""
 from http.client import HTTPException
-from urllib.robotparser import RobotFileParser
 from urllib.parse import urlsplit
 from feed_checks import require
-from transport import AGENT
+from robots import Rules
+from transport import TOKEN
 import update_calendar as legacy
 
 def refresh(source,today,allow):
@@ -19,13 +19,11 @@ def refresh(source,today,allow):
             if host not in robots:
                 robots[host]=None
                 raw=source.get('https://'+host+'/robots.txt',64000)
-                lines=[s.split('#')[0].strip().lower() for s in raw.splitlines() if s.split('#')[0].strip()]
-                require('user-agent: *' in lines and all(s in ('user-agent: *','allow: /','disallow:')
-                    or s.startswith('sitemap:') for s in lines),'policy requires review')
-                policy=RobotFileParser()
-                policy.parse(raw.splitlines())
-                robots[host]=policy
-            require(robots[host] and robots[host].can_fetch(AGENT,url),'source not approved')
+                require(not raw.lstrip().startswith('<'),'robots.txt is a web page')
+                robots[host]=Rules(raw,TOKEN)
+                if hasattr(source,'gap'):source.gap[host]=robots[host].delay
+            path=urlsplit(url)
+            require(robots[host] and robots[host].allows(path.path+('?'+path.query if path.query else '')),'source not approved')
             yield parse(source.get(url,4_000_000))
         except (ValueError,TypeError,OSError,HTTPException,AttributeError,IndexError,KeyError,OverflowError):
             yield None

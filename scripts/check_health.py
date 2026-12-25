@@ -31,8 +31,8 @@ def problems(folder,now):
         good=checks.get(key,{}).get('success')
         if not good:found.append(f'{name}: never updated.')
         elif now-instant(good)>PATIENCE:found.append(f'{name}: no good update since {when(instant(good))}. The older results are still shown with their date.')
-    if 'rankings' in health['issues']:
-        issue=day(health['ranking_issue'])
+    issue=day(health['ranking_issue'])
+    if 'rankings' in health['issues'] and (now.date()-issue).days>=9:  # A weekly list: one late reading is not news.
         found.append(f'Badminton rankings: the newest list is from {issue.day} {issue:%B}. Newer ones are missing or the page cannot be read.')
     if 'calendar-conflict' in health['issues']:
         found.append('Calendar: the badminton site disagrees with a date or cancellation in manual_events.json. Check that event.')

@@ -24,6 +24,27 @@ To pause after migration, disable all three workflows, drain queued and active r
 
 [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late or be dropped. Public schedules can be disabled after 60 days without repository activity. Check the latest actual run if data stops advancing.
 
+## When a source fails
+
+Chess, badminton results and rankings are checked and marked separately. A failure never removes data. The last good rows stay with their own date.
+
+| Situation | What happens |
+| --- | --- |
+| Dropped connection or server fault | One more try in the same run after 15 seconds, then again after an hour, then every three hours |
+| robots.txt bans this collector, or gives no answer | No page is requested. Tried again as above |
+| No robots.txt (404) | Allowed, as RFC 9309 says. A crawl delay is respected up to three minutes per run |
+| Finals not posted yet | Not a fault for three days. Checked every four hours |
+| A retirement or walkover in a final | Not published, because there is no full score. Not a fault |
+| No new ranking list | Not a fault until the list is more than 16 days old |
+| No season page yet in a new year | Last year's page is read until a main event of the new year has finished |
+| Small date difference between Badmintok and manual_events.json | The manual entry stands. More than seven days apart raises `calendar-conflict`, which clears when they agree |
+| A source moves its own event by up to 14 days | The new dates are used, marked `rescheduled` |
+| Unusable entry for an amateur or future chess event | Ignored |
+
+The rules live in [robots.py](../scripts/fred_public/robots.py), [transport.py](../scripts/fred_public/transport.py) and [run.py](../scripts/fred_public/run.py). The [offline tests](../tests/feed) play six invented weeks of faults through them. [Is Fred's feed healthy?](../.github/workflows/watch.yml) turns red when a source has been stuck for two days.
+
+From 4 January 2027 international badminton uses three games to 15. A 15-point final carries `"scoring": 15`. Both systems are accepted.
+
 ## Data contract
 
 The [producer](../scripts/fred_public/run.py) validates six outputs before the scheduled writer can commit them. Only the first four are consumed by the device.
@@ -47,6 +68,6 @@ An empty or failed response does not establish that no matches happened. A ranki
 
 [Badmintok](https://badmintok.my/about) independently compiles reported BWF [rankings](https://badmintok.my/rankings), tournament data and results under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The managed feed selects rows, normalises display labels, rearranges score columns and creates short factual summaries. Retain the source links, attribution and change notice when reusing these tables. This is a secondary source. No first-party BWF certification is implied.
 
-The older combined builder, keyed diagnostics and FRS research scripts are separate from this workflow. The current producer does not republish keyed API results or download historical model data. Historical source and model investigations are documented in [FRS research](FRS_RESEARCH.md) and the [incremental checkpoint](FRS_INCREMENTAL.md).
+The keyed diagnostics and FRS research scripts are separate from this workflow. The current producer does not republish keyed API results or download historical model data. Historical source and model investigations are documented in [FRS research](FRS_RESEARCH.md) and the [incremental checkpoint](FRS_INCREMENTAL.md).
 
 All three scheduled writers use the standard GitHub Actions bot author for new commits.

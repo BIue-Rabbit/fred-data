@@ -4,7 +4,7 @@ Freeze the existing FRS runtime, test pre-match ranking and age on matched
 chronological cohorts, never publish individual rows or fitted ratings.
 """
 from __future__ import annotations
-import argparse, csv, hashlib, io, json, math, re, sys, tempfile
+import argparse, hashlib, io, json, math, re, sys, tempfile
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path

@@ -1,5 +1,7 @@
 import unittest
-from glicko_frs import *
+from glicko_frs import C, DEFAULT, compare, predict, update
+
+
 class Tests(unittest.TestCase):
     def test_reference(self):
         a=(0,200/C,.06)

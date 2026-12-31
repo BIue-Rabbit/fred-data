@@ -1,8 +1,8 @@
-"""Fred chess analysis experiment 01: search convergence and mistake labels.
+"""Measure how often a deeper search changes the assessment of a move.
 
 No personal games or external datasets. A deterministic synthetic corpus is
 used for engineering diagnostics, not human-chess validity. The deepest
-search is a reference, not ground truth. Python-chess 1.11.2, Stockfish 17.
+search is a reference, not ground truth. The original run used python-chess 1.11.2 and Stockfish 17.
 """
 from __future__ import annotations
 import argparse

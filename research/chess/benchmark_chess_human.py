@@ -1,4 +1,4 @@
-"""Experiment 02: fixed-search vs adaptive routing on actual completed games.
+"""Compare fixed and adaptive search budgets on completed games.
 Source: Lichess standard rated game exports, CC0 (https://database.lichess.org/).
 January 2013 is selection, February 2013 untouched evaluation. Old data is
 not representative of all modern players; deliberately balance rating/phase.
@@ -6,11 +6,9 @@ Only anonymous aggregate results are saved. No personal data or settings.
 """
 import argparse
 from collections import defaultdict, Counter
-import hashlib
 import json
 from pathlib import Path
 import random
-import statistics
 import chess
 import chess.pgn
 import chess.engine

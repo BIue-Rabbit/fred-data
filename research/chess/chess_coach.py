@@ -1,7 +1,7 @@
 """Fred chess coach: completed public games only; personalised output stays local.
 Engine: fixed nodes, one thread, explicit player perspective; no live-game help.
 """
-import argparse, datetime as dt, hashlib, io, json, statistics, sys, time
+import argparse, datetime as dt, hashlib, io, json, statistics, time
 from pathlib import Path
 from urllib.request import Request, urlopen
 import chess

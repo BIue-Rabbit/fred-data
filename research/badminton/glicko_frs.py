@@ -10,7 +10,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from import_history import load
-from optimise_frs import prepare, evaluate
+from optimise_frs import prepare
 
 C=173.7178
 TAU=.5

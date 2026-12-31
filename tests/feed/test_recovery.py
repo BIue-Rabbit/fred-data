@@ -4,7 +4,7 @@ import unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
-from world import ROOT, NEW_ROBOTS, Clock, client, finals, transport, utc
+from world import Clock, client, finals, transport, utc
 import badmintok as bm
 import run
 import season

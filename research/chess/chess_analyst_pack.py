@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Convert Fred's private completed-game review into a bounded USB display pack.
 No network calls. Do not upload a personal report or generated personal pack.
-The full report remains on the Mac; display values are rounded and sampled.
+Only a sample of the full local report fits on the display.
 """
 import argparse
 from datetime import datetime, timezone
-import json, math, os, re, tempfile
+import json, os, tempfile
 from pathlib import Path
 
 CAP=6800

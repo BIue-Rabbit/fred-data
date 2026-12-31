@@ -1,6 +1,6 @@
 import unittest, math
 from functools import lru_cache
-from scoring_frs import (RULES_21,RULES_15,game_terms,legal_game,parse_score,
+from scoring_frs import (RULES_21,RULES_15,legal_game,parse_score,
                          match_exact,lookup,marginal,score_update,replay,logistic,
                          WEIGHTS,NODES)
 

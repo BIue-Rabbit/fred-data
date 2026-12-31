@@ -3,7 +3,7 @@ import gzip
 import unittest
 from unittest.mock import patch
 from ssl import SSLCertVerificationError
-from urllib.error import URLError, HTTPError
+from urllib.error import URLError
 from world import OLD_ROBOTS, NEW_ROBOTS, Clock, client, transport
 from robots import Rules, LIMIT
 

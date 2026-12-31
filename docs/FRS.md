@@ -1,16 +1,14 @@
-# Fred Rating System (FRS 1.0)
+# The Fred Rating System (FRS)
 
-**An independent, uncertainty-aware badminton rating model.** Research model selected; deployment and prospective evaluation pending.
+Two pairs win in straight games. One wins 21–10, 21–15. The other wins 22–20, 22–20. The winners took 42 of 67 points in the first match and 44 of 84 in the second. How much of that difference should carry over to the next match?
 
-Originally Fred was going to display badminton results. Anyway, here is the statistical methodology.
+I started with Elo, added the margin of victory, then asked how certain I could be about each side’s strength. You can [follow the calculation](../research/badminton/hybrid_frs.py), [skip to the results](#5-evaluation) or see [what changed in later experiments](FRS_RESEARCH.md).
 
-## Purpose
-
-FRS predicts the winner of a professional badminton match from previous results. It incorporates opponents' strength, scoring margins and uncertainty in estimated ability. It is not the official BWF points ranking, a guarantee of results, or a betting system. It models men's singles (MS), women's singles (WS), men's doubles (MD), women's doubles (WD) and mixed doubles (XD) separately. Doubles ratings represent exact partnerships, not the individual abilities of their members.
+Each discipline has its own ratings. In this comparison a doubles pair has one rating together. Change partners and you have a new pair. The model estimates the chance of winning a match. BWF world ranking points serve a different purpose.
 
 ## Historical data and experimental protocol
 
-The research snapshot is downloaded at workflow runtime from the [upstream historical dataset](https://github.com/SahilMotyar/bwf-match-data), file `matches.csv`. The specific bytes used have SHA-256:
+The study used `matches.csv` from [the historical BWF match archive](https://github.com/SahilMotyar/bwf-match-data). The file can change over time. The snapshot used here has this SHA-256 digest.
 
 `1bde0fec9329976d693b29ad3ccd888e4e2e4553cd65c5afc50a6442ad84b8ea`
 
@@ -22,7 +20,7 @@ The research snapshot is downloaded at workflow runtime from the [upstream histo
 - Players are identified by canonicalised historical names; duplicates are keyed by date, discipline, tournament, round and sides. Name aliases and collisions remain possible.
 - Scores provide point share only for records with valid completed standard best-of-three games and an agreeing winner; missing or conflicting scores use winner-only updates.
 
-The upstream snapshot is not embedded in this repository. Redistribution rights and live source integration must be checked before publishing derived player-level data. A successful research download does not by itself establish such rights.
+The match archive stays with its publisher. The tables below report aggregate results for men’s singles (MS), women’s singles (WS), men’s doubles (MD), women’s doubles (WD) and mixed doubles (XD).
 
 ## 1. Baseline: tuned Elo
 
@@ -38,17 +36,17 @@ $$
 R_i' = R_i + K(y-P_{400}(R_i-R_j)).
 $$
 
-The opponent receives the opposite increment. FRS batches all increments by calendar day and starts each entity at rating 1500. The comparison tunes the learning rate K rather than deliberately using a weak fixed baseline.
+The opponent receives the opposite increment. FRS batches all increments by calendar day and starts each entity at rating 1500. The comparison tunes the learning rate $K$ on the same years as the other models.
 
 ## 2. Margin-adjusted Elo
 
-For a complete score, let q be the fraction of total points won by the rated side. A two-game 21–10, 21–15 win has q = 42/67. The experimental update combines outcome and point-share residuals:
+For a complete score, let $q$ be the fraction of total points won by the rated side. The update combines the result and the point share, each measured against its expectation.
 
 $$
 R_i'=R_i+K\left((1-w)(y-P_{400}(x))+w(q-P_s(x))\right).
 $$
 
-If the score is unavailable use w = 0 for that observation. This makes a decisive victory contribute more score evidence than a narrow victory, while allowing for opponent strength. Point share is an auxiliary signal; it is not an independent set of match outcomes.
+If the score is unavailable use w = 0 for that observation. This makes a decisive victory contribute more score evidence than a narrow victory, while allowing for opponent strength. The points come from the same match, so they provide only partial extra evidence.
 
 ## 3. Modified Glicko-2
 
@@ -89,6 +87,7 @@ Let x = mu_i - mu_j, p = logistic(ax), and r = logistic(bx). For a valid score, 
 $$
 G=(1-w)a(y-p)+8wb(q-r),
 $$
+
 $$
 H=(1-w)a^2p(1-p)+8wb^2r(1-r).
 $$
@@ -112,7 +111,7 @@ This is an approximate information-based update, not exact Bayesian inference. I
 | Women's doubles | 7 | 0.25 | 2400 |
 | Mixed doubles | 7 | 0.50 | 2400 |
 
-Each discipline used the same search protocol: 6 Elo, 32 margin-Elo, 3 daily-Glicko and 21 hybrid configurations. The parameter grid and selection logic are in `research/badminton/hybrid_frs.py`. The final audit freezes these settings and does not tune on test rows.
+Each discipline used the same search protocol: 6 Elo, 32 margin-Elo, 3 daily-Glicko and 21 hybrid configurations. The [comparison script](../research/badminton/hybrid_frs.py) gives the full grid and selection rule. The final audit freezes these settings and does not tune on test rows.
 
 ## 5. Evaluation
 
@@ -121,6 +120,7 @@ For n eligible forecasts, with prediction p and observed result y:
 $$
 \mathrm{Brier}=\frac{1}{n}\sum_{i=1}^{n}(p_i-y_i)^2,
 $$
+
 $$
 \mathrm{LogLoss}=-\frac{1}{n}\sum_{i=1}^{n}
 [y_i\ln p_i+(1-y_i)\ln(1-p_i)].
@@ -222,30 +222,19 @@ Every interval against tuned Elo and margin Elo is positive; all except women’
 
 Forecasts at 84.4% mean confidence were correct about 89.8% of the time in the 80–90% bin. Calibration is imperfect. Restricting to men's singles forecasts at least 80% confident gives 516 correct out of 571 matches (90.37%). Such groups are defined by the hybrid's pre-match confidence; other models are evaluated on the same groups.
 
-## 6. Limitations and production decisions
+## 6. What the results tell us
 
-- The 2024–2026 period has been examined repeatedly during development. Treat all these comparisons as retrospective exploratory evidence. Freeze FRS 1.0 before collecting genuinely new outcomes; do not describe the audit as a fresh independent test.
+- The 2024–2026 period has been examined repeatedly during development. The comparison is retrospective. A prospective test would need new matches and forecasts recorded before play.
 - Bootstrap intervals only approximately account for temporal and tournament dependence; multiple comparisons are unadjusted.
 - Ratings represent historical performance, without injury, venue, fatigue, detailed rally data or changed partnerships. An exact partnership with little history should be marked provisional.
 - Five prior matches is an evaluation inclusion threshold, not a guarantee of rating reliability. Early/unseen opponents and incomplete data can reduce forecast reliability.
-- The upstream data stops on 5 July 2026. **Do not present these ratings as current** until later match history is obtained and reconciled. Use an as-of date and visible stale-data status.
-- Player names are not reliable universal identifiers. Live source IDs need a checked mapping; do not automatically equate ambiguous names.
+- This study stops on 5 July 2026. It cannot tell us the current ratings.
+- Player names are not reliable universal identifiers. Two people can share a name and one player can appear under several spellings.
 - No proof has been established that the model outperforms official BWF rankings or other external prediction systems. The comparison is limited to the four implemented model families and searched configurations.
 - Scores are not assumed independent; the hybrid is a pragmatic approximate model, not an exact posterior inference or a causal explanation.
-- No individual data or ranking publication is required by these research scripts.
 
 ## 7. Reproducing the results
 
-Use the GitHub Actions workflow that runs the badminton research checks (research_badminton.yml) or, from the repository root with Python 3.12 and the exact research CSV snapshot:
+The [validation script](../research/badminton/validate_frs.py) checks the hash of the historical file, replays the forecasts and compares the aggregate figures with the recorded run. The [model comparison](../research/badminton/hybrid_frs.py) contains the original parameter search. The [tests](../tests/badminton/test_hybrid.py) use small examples that need no match archive.
 
-```sh
-PYTHONPATH=research/badminton python -m unittest discover -s tests/badminton -p test_hybrid.py -v
-python research/badminton/validate_frs.py --self-test
-python research/badminton/validate_frs.py /path/to/matches.csv
-```
-
-The audit checks the snapshot hash, verifies the forecast replay against the original implementation, and checks aggregate hybrid metrics against the previous recorded run. The workflow reports aggregate metrics only. The original hybrid grid search is reproducible with `python research/badminton/hybrid_frs.py /path/to/matches.csv`.
-
-The selected configuration is now frozen; prospective evaluation, data rights, identity mapping and a compact device-facing data format are next. The eventual device will consume precomputed data rather than carry out the historical training itself.
-
-Fred is not psychic. I did try.
+The [later ensemble](FRS_RESEARCH.md) adds a rally model and, in some disciplines, information about the two partners. Its results are separate from the FRS 1.0 comparison above. The [incremental calculation](FRS_INCREMENTAL.md) shows how the ensemble can pick up from the previous day.

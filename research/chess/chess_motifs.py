@@ -11,7 +11,6 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 import chess
-import zstandard
 
 MOTIFS=("fork","pin","skewer","discoveredAttack","doubleCheck","hangingPiece","backRankMate","promotion","underPromotion")
 VALUE={chess.PAWN:1,chess.KNIGHT:3,chess.BISHOP:3,chess.ROOK:5,chess.QUEEN:9,chess.KING:100}
@@ -137,6 +136,7 @@ def self_test():
     print("Motif geometry fixtures passed (both colours and negative controls).")
 
 def sample(path):
+    import zstandard
     rng=random.Random(SEED); pools=defaultdict(list); seen=Counter()
     scanned=0
     with path.open("rb") as f,zstandard.ZstdDecompressor().stream_reader(f) as stream,io.TextIOWrapper(stream,encoding="utf-8",newline="") as text:

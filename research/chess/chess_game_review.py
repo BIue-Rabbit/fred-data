@@ -6,7 +6,7 @@ human win probability. Descriptive playing tendencies are not personality.
 """
 import argparse
 from collections import Counter, defaultdict
-import io, json, statistics, math, os, tempfile
+import io, json, statistics, os, tempfile
 from pathlib import Path
 
 SCREEN=48_000

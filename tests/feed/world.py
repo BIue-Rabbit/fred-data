@@ -1,7 +1,7 @@
 """An invented badminton site and chess site for offline tests. Names are made up. Nothing here uses the network."""
 import json
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 

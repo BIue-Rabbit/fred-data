@@ -1,12 +1,12 @@
-# Further FRS research
+# What else helps predict a badminton match?
 
-Companion to FRS.md. This is a research log, not a claim that every explored model belongs in production.
+A pair can be new even when both players have been on the circuit for years. The [partnership model](../research/badminton/partnership_frs.py) asks how much we can carry over from their other partnerships. The [rally model](../research/badminton/scoring_frs.py) asks how a small edge on each point changes the chance of winning the match.
 
-## Ensemble extensions (2022–2023 diagnostic)
+The [ensemble](../research/badminton/frs_runtime.py) combines probabilities from several models. The [first comparison](FRS.md) explains the score model that forms one part of it.
 
-The existing probability ensemble was compared against linear calibration, career experience/form/stage, gradient boosting and a learned antisymmetric latent matchup correction. All used 2019–2021 for fitting and 2022–2023 for diagnostic comparison, but the constituent model parameters had previously been tuned on 2019–2023. Thus this is not an independent holdout.
+## Which additions helped?
 
-Mean log loss (lower is better):
+The table shows mean log loss for 2022 and 2023. Lower is better. The extra models used 2019–2021 for fitting, but some settings in the original ensemble had already been chosen using results through 2023. The comparison is useful for spotting patterns, but the test years influenced the original model.
 
 | Discipline | Ensemble | Calibration | Career/form/stage | Gradient boosting | Latent matchup |
 |---|---:|---:|---:|---:|---:|
@@ -16,31 +16,26 @@ Mean log loss (lower is better):
 | WD | .456749 | .457752 | .458706 | .464508 | .457195 |
 | XD | .497606 | .497033 | .499470 | .499996 | .497269 |
 
-Retain the ensemble. Small improvements have not been independently established. The Grade 1 historical tier was not recognised as major by the career feature. Score audit found 1,845 nonstandard or invalid records and three possible double-21–0 administrative scores before 2024; neither establishes a walkover. Records were not excluded in this experiment.
+The differences are small. Calibration helped a little in men’s singles and hurt a little in women’s doubles. Gradient boosting was worse in all five disciplines. There was little evidence to justify a more complicated model.
 
-## Age
+There are other reasons to be cautious. The career model missed the major-event status of a historical tournament category. The score audit found 1,845 non-standard or invalid records before 2024 and three possible administrative scores of 21–0, 21–0. A score alone cannot establish a walkover. Those rows stayed in this comparison.
 
-The age experiment uses public Wikidata statements with day precision and unique exact English-name matches only. It excludes unmatched names and implausible ages, fits a ridge-regularized logistic correction to the frozen ensemble on 2019–2021, and evaluates on the same matched population in 2022–2023. Coverage and selection bias matter: public profiles disproportionately describe prominent athletes. No individual ages are published.
+The [age experiment](../research/badminton/research_batch.py) used unique, exact English-name matches with a date of birth precise to the day. It fitted a logistic correction with a ridge penalty on 2019–2021 and compared forecasts for the same matched players in 2022–2023. Players with public biographies are a selective sample, and even an exact name match can identify the wrong person.
 
-## Further external data
+## From a match to a tournament
 
-- Hou et al., *Early Bloomer and Future Master: Getting to the Top of the Modern Badminton World*, Applied Sciences (2024), https://doi.org/10.3390/app14072894. Career trajectories and official ranking archive.
-- Sun and Zhang, *A relational dataset of international badminton singles matches with ranking and Elo measures, 2006–2025*, Scientific Data (2026), https://doi.org/10.1038/s41597-026-08408-4. Promising pre-match rankings dataset; download and dataset licence not yet verified.
-- Historical ranking archive: https://github.com/raywan/bwf-data (coverage and licence audit pending; incomplete archive).
-- Wang et al., *ShuttleSet: A Human-Annotated Stroke-Level Singles Dataset for Badminton Tactical Analysis*, https://arxiv.org/abs/2306.04948 and https://github.com/wywyWang/CoachAI-Projects/tree/main/ShuttleSet. 44 matches and 27 players. Too small to establish general style-based predictions without more data; inspect available annotation files and chronology first, no video downloads.
-- Badminton API historical rankings require a paid plan; no costs are authorized for this project: https://badmintonapi.com/pricing.
-- Wikidata SPARQL public endpoint: https://query.wikidata.org/; structured data CC0. Exact name joins can still misidentify an athlete, and current Wikidata coverage is not a historical snapshot.
+Suppose a pair have reached a final. They have a 70% chance against one possible opponent and a 40% chance against the other. If the second semi-final is evenly balanced, their chance of winning the title from here is 55%.
 
-## News
+The [draw calculation](../research/badminton/tournament_frs.py) works up a fixed knockout bracket in just this way. If $a_i$ is the probability of reaching this round from one half of a draw, and $b_j$ is the corresponding probability for each possible opponent from the other half, then
 
-Use dated headline links with explicit provenance. BWF URL dates are less reliable than publisher metadata timestamps, and are display-only. Injury/withdrawal keywords are review candidates, not verified diagnoses or automatic rating adjustments. Respect robots and HTTP denial, and never replace news with an empty result. Historical backtesting is still blocked until a dated, attributable news archive can be established.
+$$
+P(i\text{ advances}) = a_i \sum_j b_j P(i\text{ beats }j).
+$$
 
-## Tournament probabilities
+The example uses fictional entrants. A separate simulation plays the tournament 20,000 times as a check. The calculation allows byes and assumes fixed match probabilities, conditional independence and no reseeding. An exhausting semi-final has no effect on the next match in this model.
 
-For a fixed knockout bracket, each subtree has a distribution over its possible winners. If entrant i has probability a_i of emerging from the left subtree, and j has probability b_j of emerging from the right, the probability of i progressing is
+## Data sources
 
-P(i progresses) = a_i * sum_j b_j * P(i beats j).
-
-The reciprocal expression applies to right-side entrants. Recursively combine these distributions to calculate exact stage and title probabilities. A second 20,000-run Monte Carlo implementation checks the calculation. Byes advance without playing; duplicate IDs and missing head-to-head probabilities are rejected. The demo uses fictional entrants only. A real prediction needs a verified draw and complete, pre-tournament FRS pair probabilities. This assumes fixed match probabilities and conditionally independent results, not evolving fatigue/injury or reseeding.
-
-Prospective validation and data publication rights remain pending. No new model is automatically promoted by the research jobs.
+- [Historical BWF match data](https://github.com/SahilMotyar/bwf-match-data) supplied the original comparison. The [study](FRS.md#historical-data-and-experimental-protocol) records the exact snapshot.
+- Sun and Zhang’s [international singles dataset](https://doi.org/10.7910/DVN/RSAYV5), Harvard Dataverse, version 3.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplied a [separate singles study](../research/badminton/frs_licensed.py). It checks identities, dates and scores and reports aggregate comparisons. See the [accompanying paper](https://doi.org/10.1038/s41597-026-08408-4).
+- The age study used [Wikidata](https://www.wikidata.org/) structured data (CC0). A current profile cannot establish what information was available on the day of a match.

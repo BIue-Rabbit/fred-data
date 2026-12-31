@@ -1,4 +1,4 @@
-"""Fred chess experiment 03: independently verify rated Lichess puzzle starts.
+"""Compare engine choices with published Lichess puzzle solutions.
 CC0 puzzle database https://database.lichess.org/#puzzles .
 No personal data. Tests published solution agreement, not absolute uniqueness.
 """

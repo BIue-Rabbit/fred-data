@@ -142,10 +142,16 @@ def collect(source,listing,now,extra_page,report):
             if not g:continue
             children=g['tours']
             require(isinstance(children,list) and 1<=len(children)<=80 and
-                    pro.BID.fullmatch(g['id']) and prev['name'].startswith(g['name']+' | '),'group')
+                    pro.BID.fullmatch(g['id']) and label(g['name'],180)==g['name'],'group')
             ids={r['id'] for r in children}
             require(bid in ids and len(ids)==len(children) and
                     all(pro.BID.fullmatch(k) for k in ids),'members')
+            # Some knockout broadcasts use a space instead of the first bar.
+            # Accept only an exact group + THIS member's full, verified title.
+            # The parent is still only a pointer. Check every sibling separately.
+            if not prev['name'].startswith(g['name']+' | '):
+                member=next(r for r in children if r['id']==bid)
+                require(prev['name']==g['name']+' '+label(member['name'],110),'group')
             known.update(ids)
             for child in children:
                 k=child['id']
